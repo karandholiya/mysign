@@ -1,0 +1,94 @@
+import { expect, test, type Page } from '@playwright/test'
+import { preview } from 'vite'
+
+const part = (page: Page, name: string) => page.locator('.part', { hasText: name })
+
+async function expectTracking(page: Page) {
+  for (const name of ['Left hand', 'Right hand', 'Upper body']) {
+    await expect(part(page, name)).toHaveAttribute('data-state', 'seen', { timeout: 40_000 })
+  }
+}
+
+test('tracks both hands and the body from the camera', async ({ page }) => {
+  await page.goto('/#/camera')
+  await expectTracking(page)
+  await expect(page.getByTestId('speed').locator('strong')).toHaveText(/^[1-9]\d*$/)
+})
+
+test('puts the skeleton where the hands are, on the correct side', async ({ page }) => {
+  await page.goto('/#/camera')
+  await expectTracking(page)
+  // Count amber (left hand) and cyan (right hand) dots in each half of the camera image.
+  const count = await page.evaluate(() => {
+    const canvas = document.querySelector('canvas')!
+    const { data, width } = canvas
+      .getContext('2d')!
+      .getImageData(0, 0, canvas.width, canvas.height)
+    const result = { amberLeft: 0, amberRight: 0, cyanLeft: 0, cyanRight: 0 }
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] !== 255) continue
+      const rgb = [data[i], data[i + 1], data[i + 2]].join()
+      const half = (i / 4) % width < width * 0.42 ? 'Left' : 'Right'
+      if (rgb === '255,184,28') result[`amber${half}`]++
+      if (rgb === '92,225,230') result[`cyan${half}`]++
+    }
+    return result
+  })
+  // In the photo the person's right hand is low on the image's left side.
+  expect(count.cyanLeft).toBeGreaterThan(200)
+  expect(count.cyanRight).toBe(0)
+  expect(count.amberRight).toBeGreaterThan(200)
+  expect(count.amberLeft).toBe(0)
+})
+
+test('sends nothing to any other server', async ({ page, baseURL }) => {
+  const answered: string[] = []
+  page.on('response', (response) => {
+    const url = response.url()
+    if (/^https?:/.test(url) && !url.startsWith(baseURL!)) answered.push(url)
+  })
+  await page.goto('/#/camera')
+  await expectTracking(page)
+  await page.waitForTimeout(5000) // give MediaPipe time to try its metrics
+
+  // Prove the block works, rather than only that nothing happened to be sent.
+  // Each worker has its own network access, so each one is checked too.
+  const tryToSend = () =>
+    new Promise<string>((resolve) => {
+      addEventListener('securitypolicyviolation', (event) => resolve(event.effectiveDirective))
+      fetch('https://odml.pa.googleapis.com/v1/log', { method: 'POST' }).catch(() => {})
+      setTimeout(() => resolve('not blocked'), 3000)
+    })
+  const trackers = page.workers().filter((worker) => worker.url().startsWith('blob:'))
+  expect(trackers).toHaveLength(3)
+  const attempts = await Promise.all([
+    page.evaluate(tryToSend),
+    ...trackers.map((worker) => worker.evaluate(tryToSend)),
+  ])
+  expect(attempts).toEqual(Array(4).fill('connect-src'))
+  expect(answered).toEqual([])
+})
+
+test('still tracks after the server is gone', async ({ page }) => {
+  const server = await preview({ preview: { port: 4199, strictPort: true }, logLevel: 'error' })
+  const address = 'http://localhost:4199/#/camera'
+  await page.goto(address)
+  await expect(page.getByText('Ready to work offline')).toBeVisible({ timeout: 40_000 })
+  await server.close()
+  await expect(fetch('http://localhost:4199')).rejects.toThrow()
+
+  await page.reload()
+  await expectTracking(page)
+})
+
+test('works in French and by keyboard', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Français' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  await page.getByRole('link', { name: 'Vérifier ma caméra' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Vérification de la caméra' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Vérification de la caméra' })).toBeVisible()
+})

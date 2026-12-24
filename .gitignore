@@ -1,0 +1,12 @@
+node_modules/
+dist/
+# Downloaded by scripts/get-assets.mjs (checksummed)
+public/mediapipe/
+tests/assets/
+test-results/
+playwright-report/
+*.log
+.env*
+
+# Local editor and tool settings
+.claude/
