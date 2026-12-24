@@ -104,6 +104,28 @@ async function findSigner(track: InputVideoTrack, shoulders: number): Promise<Ar
   throw new Error('No person found')
 }
 
+/** The video as webcam pictures: 640 x 480, 30 per second, cut to the signer. */
+async function webcamPictures(address: string, shoulders: number): Promise<string[]> {
+  const file = await (await fetch(address)).blob()
+  const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) })
+  const track = await input.getPrimaryVideoTrack()
+  if (!track) throw new Error('No video in this file')
+  const area = await findSigner(track, shoulders)
+  const canvas = new OffscreenCanvas(640, 480)
+  const length = await track.computeDuration()
+  const times = Array.from({ length: Math.floor(length * 30) }, (_, i) => i / 30)
+  const pictures: string[] = []
+  for await (const sample of new VideoSampleSink(track).samplesAtTimestamps(times)) {
+    if (!sample) continue
+    drawArea(sample, canvas.getContext('2d')!, area)
+    sample.close()
+    const picture = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 })
+    pictures.push(toBase64(await picture.arrayBuffer()))
+  }
+  input.dispose()
+  return pictures
+}
+
 /** Empty pictures make the trackers let go of the previous person. */
 async function forgetLastClip(pictures = 3) {
   const tracker = await start()
@@ -127,4 +149,4 @@ function toBase64(buffer: ArrayBuffer): string {
   return btoa(text)
 }
 
-Object.assign(window, { trackClip, start })
+Object.assign(window, { trackClip, webcamPictures, start })

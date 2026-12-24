@@ -1,20 +1,20 @@
-import { useText } from '../i18n/LanguageContext'
-import { american } from '../languages/american'
+import { useLanguage } from '../i18n/LanguageContext'
+import { useSignLanguages } from '../languages/SignLanguages'
 import { Signer } from '../signer/Signer'
-import { SignList } from '../signer/SignList'
 import { useSpeech } from '../speech/useSpeech'
 
-const language = american
-
 export function Talk() {
-  const text = useText()
-  const speech = useSpeech(language.speech)
+  const { text, language: shown } = useLanguage()
+  const { current } = useSignLanguages()
+  const speech = useSpeech(current.speech)
   return (
     <main className="talk">
-      <h1 className="talk__title">{text.languages[language.id]}</h1>
-      <Signer language={language} speech={speech} />
-      <p className="note">{text.talk.tips}</p>
-      <SignList language={language} />
+      <h1 className="talk__title">{current.name[shown]}</h1>
+      <Signer key={current.id} language={current} speech={speech} />
+      <p className="note">
+        {text.talk.tips} {current.layer === null && text.talk.oneHanded}
+      </p>
+      <a className="link" href="#/languages">{text.talk.known.replace('{count}', String(current.signs.length))}</a>
     </main>
   )
 }

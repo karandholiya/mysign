@@ -3,7 +3,8 @@ dist/
 # Downloaded by scripts/get-assets.mjs (checksummed)
 public/mediapipe/
 public/litert/
-public/signs/
+public/signs/*
+!public/signs/indian.mysign
 tests/assets/
 test-results/
 playwright-report/

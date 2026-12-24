@@ -1,0 +1,806 @@
+{
+ "id": "indian",
+ "name": {
+  "en": "Indian Sign Language",
+  "fr": "Langue des signes indienne"
+ },
+ "speech": "en-IN",
+ "credit": "Recordings: INCLUDE, by Sridhar, Ganesan, Kumar and Khapra (CC BY 4.0). Signed by deaf students of St. Louis School for the Deaf, Chennai. Learned on top of the American model by hoyso48 (MIT).",
+ "signs": {
+  "Adjectives~1. loud": {
+   "text": "loud"
+  },
+  "Adjectives~10. Mean": {
+   "text": "mean"
+  },
+  "Adjectives~11. rich": {
+   "text": "rich"
+  },
+  "Adjectives~12. poor": {
+   "text": "poor"
+  },
+  "Adjectives~13. thick": {
+   "text": "thick"
+  },
+  "Adjectives~14. thin": {
+   "text": "thin"
+  },
+  "Adjectives~15. expensive": {
+   "text": "expensive"
+  },
+  "Adjectives~16. cheap": {
+   "text": "cheap"
+  },
+  "Adjectives~17. flat": {
+   "text": "flat"
+  },
+  "Adjectives~18. curved": {
+   "text": "curved"
+  },
+  "Adjectives~19. male": {
+   "text": "male"
+  },
+  "Adjectives~2. quiet": {
+   "text": "quiet"
+  },
+  "Adjectives~20. female": {
+   "text": "female"
+  },
+  "Adjectives~21. tight": {
+   "text": "tight"
+  },
+  "Adjectives~22. loose": {
+   "text": "loose"
+  },
+  "Adjectives~23. high": {
+   "text": "high"
+  },
+  "Adjectives~24. low": {
+   "text": "low"
+  },
+  "Adjectives~25. soft": {
+   "text": "soft"
+  },
+  "Adjectives~26. hard": {
+   "text": "hard"
+  },
+  "Adjectives~27. deep": {
+   "text": "deep"
+  },
+  "Adjectives~28. shallow": {
+   "text": "shallow"
+  },
+  "Adjectives~29. clean": {
+   "text": "clean"
+  },
+  "Adjectives~3. happy": {
+   "text": "happy"
+  },
+  "Adjectives~30. dirty": {
+   "text": "dirty"
+  },
+  "Adjectives~31. strong": {
+   "text": "strong"
+  },
+  "Adjectives~32. weak": {
+   "text": "weak"
+  },
+  "Adjectives~33. dead": {
+   "text": "dead"
+  },
+  "Adjectives~34. alive": {
+   "text": "alive"
+  },
+  "Adjectives~35. heavy": {
+   "text": "heavy"
+  },
+  "Adjectives~36. light": {
+   "text": "light (not heavy)",
+   "say": "light"
+  },
+  "Adjectives~39. famous": {
+   "text": "famous"
+  },
+  "Adjectives~4. sad": {
+   "text": "sad"
+  },
+  "Adjectives~5. Beautiful": {
+   "text": "beautiful"
+  },
+  "Adjectives~6. Ugly": {
+   "text": "ugly"
+  },
+  "Adjectives~7. Deaf": {
+   "text": "deaf"
+  },
+  "Adjectives~78. long": {
+   "text": "long"
+  },
+  "Adjectives~79. short": {
+   "text": "short"
+  },
+  "Adjectives~8. Blind": {
+   "text": "blind"
+  },
+  "Adjectives~80. tall": {
+   "text": "tall"
+  },
+  "Adjectives~81. wide": {
+   "text": "wide"
+  },
+  "Adjectives~82. narrow": {
+   "text": "narrow"
+  },
+  "Adjectives~83. big large": {
+   "text": "big / large",
+   "say": "big"
+  },
+  "Adjectives~84. small little": {
+   "text": "small / little",
+   "say": "small"
+  },
+  "Adjectives~85. slow": {
+   "text": "slow"
+  },
+  "Adjectives~86. fast": {
+   "text": "fast"
+  },
+  "Adjectives~87. hot": {
+   "text": "hot"
+  },
+  "Adjectives~88. cold": {
+   "text": "cold"
+  },
+  "Adjectives~89. warm": {
+   "text": "warm"
+  },
+  "Adjectives~9. Nice": {
+   "text": "nice"
+  },
+  "Adjectives~90. cool": {
+   "text": "cool"
+  },
+  "Adjectives~91. new": {
+   "text": "new"
+  },
+  "Adjectives~92. old": {
+   "text": "old"
+  },
+  "Adjectives~93. young": {
+   "text": "young"
+  },
+  "Adjectives~94. good": {
+   "text": "good"
+  },
+  "Adjectives~95. bad": {
+   "text": "bad"
+  },
+  "Adjectives~96. wet": {
+   "text": "wet"
+  },
+  "Adjectives~97. dry": {
+   "text": "dry"
+  },
+  "Adjectives~98. sick": {
+   "text": "sick"
+  },
+  "Adjectives~99. healthy": {
+   "text": "healthy"
+  },
+  "Animals~1. Dog": {
+   "text": "dog"
+  },
+  "Animals~2. Cat": {
+   "text": "cat"
+  },
+  "Animals~3. Fish": {
+   "text": "fish"
+  },
+  "Animals~4. Bird": {
+   "text": "bird"
+  },
+  "Animals~5. Cow": {
+   "text": "cow"
+  },
+  "Animals~6. Mouse": {
+   "text": "mouse"
+  },
+  "Animals~7. Horse": {
+   "text": "horse"
+  },
+  "Animals~8. Animal": {
+   "text": "animal"
+  },
+  "Clothes~37. Hat": {
+   "text": "hat"
+  },
+  "Clothes~38. Dress": {
+   "text": "dress"
+  },
+  "Clothes~39. Suit": {
+   "text": "suit"
+  },
+  "Clothes~40. Skirt": {
+   "text": "skirt"
+  },
+  "Clothes~41. Shirt": {
+   "text": "shirt"
+  },
+  "Clothes~42. T-Shirt": {
+   "text": "T-shirt"
+  },
+  "Clothes~43. Pant": {
+   "text": "trousers"
+  },
+  "Clothes~44. Shoes": {
+   "text": "shoes"
+  },
+  "Clothes~45. Pocket": {
+   "text": "pocket"
+  },
+  "Clothes~46. Clothing": {
+   "text": "clothing"
+  },
+  "Colours~47. Red": {
+   "text": "red"
+  },
+  "Colours~48. Green": {
+   "text": "green"
+  },
+  "Colours~49. Blue": {
+   "text": "blue"
+  },
+  "Colours~50. Yellow": {
+   "text": "yellow"
+  },
+  "Colours~51. Brown": {
+   "text": "brown"
+  },
+  "Colours~52. Pink": {
+   "text": "pink"
+  },
+  "Colours~53. Orange": {
+   "text": "orange (colour)",
+   "say": "orange"
+  },
+  "Colours~54. Black": {
+   "text": "black"
+  },
+  "Colours~55. White": {
+   "text": "white"
+  },
+  "Colours~56. Grey": {
+   "text": "grey"
+  },
+  "Colours~57. Colour": {
+   "text": "colour"
+  },
+  "Days_and_Time~66. Sunday": {
+   "text": "Sunday"
+  },
+  "Days_and_Time~67. Monday": {
+   "text": "Monday"
+  },
+  "Days_and_Time~68. Tuesday": {
+   "text": "Tuesday"
+  },
+  "Days_and_Time~69. Wednesday": {
+   "text": "Wednesday"
+  },
+  "Days_and_Time~70. Thursday": {
+   "text": "Thursday"
+  },
+  "Days_and_Time~71. Friday": {
+   "text": "Friday"
+  },
+  "Days_and_Time~72. Saturday": {
+   "text": "Saturday"
+  },
+  "Days_and_Time~73. Today": {
+   "text": "today"
+  },
+  "Days_and_Time~74. Tomorrow": {
+   "text": "tomorrow"
+  },
+  "Days_and_Time~75. Yesterday": {
+   "text": "yesterday"
+  },
+  "Days_and_Time~76. Week": {
+   "text": "week"
+  },
+  "Days_and_Time~77. Month": {
+   "text": "month"
+  },
+  "Days_and_Time~78. Year": {
+   "text": "year"
+  },
+  "Days_and_Time~79. Hour": {
+   "text": "hour"
+  },
+  "Days_and_Time~80. Minute": {
+   "text": "minute"
+  },
+  "Days_and_Time~81. Second": {
+   "text": "second (time)",
+   "say": "second"
+  },
+  "Days_and_Time~82. Morning": {
+   "text": "morning"
+  },
+  "Days_and_Time~83. Afternoon": {
+   "text": "afternoon"
+  },
+  "Days_and_Time~84. Evening": {
+   "text": "evening"
+  },
+  "Days_and_Time~85. Night": {
+   "text": "night"
+  },
+  "Days_and_Time~86. Time": {
+   "text": "time"
+  },
+  "Electronics~51. Clock": {
+   "text": "clock"
+  },
+  "Electronics~52. Lamp": {
+   "text": "lamp"
+  },
+  "Electronics~53. Fan": {
+   "text": "fan"
+  },
+  "Electronics~54. Cell phone": {
+   "text": "cell phone"
+  },
+  "Electronics~55. Computer": {
+   "text": "computer"
+  },
+  "Electronics~56. Laptop": {
+   "text": "laptop"
+  },
+  "Electronics~57. Screen": {
+   "text": "screen"
+  },
+  "Electronics~58. Camera": {
+   "text": "camera"
+  },
+  "Electronics~59. Television": {
+   "text": "television"
+  },
+  "Electronics~60. Radio": {
+   "text": "radio"
+  },
+  "Greetings~48. Hello": {
+   "text": "hello"
+  },
+  "Greetings~49. How are you": {
+   "text": "how are you"
+  },
+  "Greetings~50. Alright": {
+   "text": "alright"
+  },
+  "Greetings~51. Good Morning": {
+   "text": "good morning"
+  },
+  "Greetings~52. Good afternoon": {
+   "text": "good afternoon"
+  },
+  "Greetings~53. Good evening": {
+   "text": "good evening"
+  },
+  "Greetings~54. Good night": {
+   "text": "good night"
+  },
+  "Greetings~55. Thank you": {
+   "text": "thank you"
+  },
+  "Greetings~56. Pleased": {
+   "text": "pleased"
+  },
+  "Home~24. Table": {
+   "text": "table"
+  },
+  "Home~25. Chair": {
+   "text": "chair"
+  },
+  "Home~26. Bed": {
+   "text": "bed"
+  },
+  "Home~27. Dream": {
+   "text": "dream"
+  },
+  "Home~28. Window": {
+   "text": "window"
+  },
+  "Home~29. Door": {
+   "text": "door"
+  },
+  "Home~30. Bedroom": {
+   "text": "bedroom"
+  },
+  "Home~31. Kitchen": {
+   "text": "kitchen"
+  },
+  "Home~32. Bathroom": {
+   "text": "bathroom"
+  },
+  "Home~33. Pencil": {
+   "text": "pencil"
+  },
+  "Home~34. Pen": {
+   "text": "pen"
+  },
+  "Home~35. Photograph": {
+   "text": "photograph"
+  },
+  "Home~36. Soap": {
+   "text": "soap"
+  },
+  "Home~37. Book": {
+   "text": "book"
+  },
+  "Home~38. Page": {
+   "text": "page"
+  },
+  "Home~39. Key": {
+   "text": "key"
+  },
+  "Home~40. Paint": {
+   "text": "paint"
+  },
+  "Home~41. Letter": {
+   "text": "letter"
+  },
+  "Home~42. Paper": {
+   "text": "paper"
+  },
+  "Home~43. Lock": {
+   "text": "lock"
+  },
+  "Home~44. Telephone": {
+   "text": "telephone"
+  },
+  "Home~45. Bag": {
+   "text": "bag"
+  },
+  "Home~46. Box": {
+   "text": "box"
+  },
+  "Home~47. Gift": {
+   "text": "gift"
+  },
+  "Home~48. Card": {
+   "text": "card"
+  },
+  "Home~49. Ring": {
+   "text": "ring"
+  },
+  "Home~50. Tool": {
+   "text": "tool"
+  },
+  "Jobs~84. Teacher": {
+   "text": "teacher"
+  },
+  "Jobs~85. Student": {
+   "text": "student"
+  },
+  "Jobs~86. Lawyer": {
+   "text": "lawyer"
+  },
+  "Jobs~87. Doctor": {
+   "text": "doctor"
+  },
+  "Jobs~88. Patient": {
+   "text": "patient"
+  },
+  "Jobs~89. Waiter": {
+   "text": "waiter"
+  },
+  "Jobs~90. Secretary": {
+   "text": "secretary"
+  },
+  "Jobs~91. Priest": {
+   "text": "priest"
+  },
+  "Jobs~92. Police": {
+   "text": "police"
+  },
+  "Jobs~93. Soldier": {
+   "text": "soldier"
+  },
+  "Jobs~94. Artist": {
+   "text": "artist"
+  },
+  "Jobs~95. Author": {
+   "text": "author"
+  },
+  "Jobs~96. Manager": {
+   "text": "manager"
+  },
+  "Jobs~97. Reporter": {
+   "text": "reporter"
+  },
+  "Jobs~98. Actor": {
+   "text": "actor"
+  },
+  "Jobs~99. Job": {
+   "text": "job"
+  },
+  "Means_of_Transportation~10. Plane": {
+   "text": "plane"
+  },
+  "Means_of_Transportation~11. Car": {
+   "text": "car"
+  },
+  "Means_of_Transportation~12. Truck": {
+   "text": "truck"
+  },
+  "Means_of_Transportation~13. Bicycle": {
+   "text": "bicycle"
+  },
+  "Means_of_Transportation~14. Bus": {
+   "text": "bus"
+  },
+  "Means_of_Transportation~15. Boat": {
+   "text": "boat"
+  },
+  "Means_of_Transportation~16. train ticket": {
+   "text": "train ticket"
+  },
+  "Means_of_Transportation~17. Transportation": {
+   "text": "transportation"
+  },
+  "Means_of_Transportation~9. Train": {
+   "text": "train"
+  },
+  "People~58. Son": {
+   "text": "son"
+  },
+  "People~59. Daughter": {
+   "text": "daughter"
+  },
+  "People~60. Mother": {
+   "text": "mother"
+  },
+  "People~61. Father": {
+   "text": "father"
+  },
+  "People~62. Parent": {
+   "text": "parent"
+  },
+  "People~63. Baby": {
+   "text": "baby"
+  },
+  "People~64. Man": {
+   "text": "man"
+  },
+  "People~65. Woman": {
+   "text": "woman"
+  },
+  "People~66. Brother": {
+   "text": "brother"
+  },
+  "People~67. Sister": {
+   "text": "sister"
+  },
+  "People~68. Family": {
+   "text": "family"
+  },
+  "People~69. Grandfather": {
+   "text": "grandfather"
+  },
+  "People~70. Grandmother": {
+   "text": "grandmother"
+  },
+  "People~71. Husband": {
+   "text": "husband"
+  },
+  "People~72. Wife": {
+   "text": "wife"
+  },
+  "People~73. King": {
+   "text": "king"
+  },
+  "People~74. Queen": {
+   "text": "queen"
+  },
+  "People~75. President": {
+   "text": "president"
+  },
+  "People~76. Neighbour": {
+   "text": "neighbour"
+  },
+  "People~77. Boy": {
+   "text": "boy"
+  },
+  "People~78. Girl": {
+   "text": "girl"
+  },
+  "People~79. Child": {
+   "text": "child"
+  },
+  "People~80. Adult": {
+   "text": "adult"
+  },
+  "People~81. Friend": {
+   "text": "friend"
+  },
+  "People~82. Player": {
+   "text": "player"
+  },
+  "People~83. Crowd": {
+   "text": "crowd"
+  },
+  "Places~18. City": {
+   "text": "city"
+  },
+  "Places~19. House": {
+   "text": "house"
+  },
+  "Places~20. Street or Road": {
+   "text": "street / road",
+   "say": "street"
+  },
+  "Places~21. Train Station": {
+   "text": "train station"
+  },
+  "Places~22. Restaurant": {
+   "text": "restaurant"
+  },
+  "Places~23. Court": {
+   "text": "court"
+  },
+  "Places~24. School": {
+   "text": "school"
+  },
+  "Places~25. Office": {
+   "text": "office"
+  },
+  "Places~26. University": {
+   "text": "university"
+  },
+  "Places~27. Park": {
+   "text": "park"
+  },
+  "Places~28. Store or Shop": {
+   "text": "shop / store",
+   "say": "shop"
+  },
+  "Places~29. Library": {
+   "text": "library"
+  },
+  "Places~30. Hospital": {
+   "text": "hospital"
+  },
+  "Places~31. Temple": {
+   "text": "temple"
+  },
+  "Places~32. Market": {
+   "text": "market"
+  },
+  "Places~33. India": {
+   "text": "India"
+  },
+  "Places~34. Ground": {
+   "text": "ground"
+  },
+  "Places~35. Bank": {
+   "text": "bank"
+  },
+  "Places~36. Location": {
+   "text": "location"
+  },
+  "Pronouns~40. I": {
+   "text": "I"
+  },
+  "Pronouns~41. you": {
+   "text": "you"
+  },
+  "Pronouns~42. he": {
+   "text": "he"
+  },
+  "Pronouns~43. she": {
+   "text": "she"
+  },
+  "Pronouns~44. it": {
+   "text": "it"
+  },
+  "Pronouns~45. we": {
+   "text": "we"
+  },
+  "Pronouns~46. you (plural)": {
+   "text": "you (plural)",
+   "say": "you"
+  },
+  "Pronouns~47. they": {
+   "text": "they"
+  },
+  "Seasons~61. Summer": {
+   "text": "summer"
+  },
+  "Seasons~62. Spring": {
+   "text": "spring"
+  },
+  "Seasons~63. Winter": {
+   "text": "winter"
+  },
+  "Seasons~64. Fall": {
+   "text": "autumn"
+  },
+  "Seasons~65. Season": {
+   "text": "season"
+  },
+  "Seasons~Ex. Monsoon": {
+   "text": "monsoon"
+  },
+  "Society~1. Religion": {
+   "text": "religion"
+  },
+  "Society~10. Energy": {
+   "text": "energy"
+  },
+  "Society~11. War": {
+   "text": "war"
+  },
+  "Society~12. Peace": {
+   "text": "peace"
+  },
+  "Society~13. Attack": {
+   "text": "attack"
+  },
+  "Society~14. Election": {
+   "text": "election"
+  },
+  "Society~15. Newspaper": {
+   "text": "newspaper"
+  },
+  "Society~16. Gun": {
+   "text": "gun"
+  },
+  "Society~17. Sport": {
+   "text": "sport"
+  },
+  "Society~18. Exercise": {
+   "text": "exercise"
+  },
+  "Society~19. Ball": {
+   "text": "ball"
+  },
+  "Society~2. Death": {
+   "text": "death"
+  },
+  "Society~20. Price": {
+   "text": "price"
+  },
+  "Society~21. Sign": {
+   "text": "sign"
+  },
+  "Society~22. Science": {
+   "text": "science"
+  },
+  "Society~23. God": {
+   "text": "God"
+  },
+  "Society~3. Medicine": {
+   "text": "medicine"
+  },
+  "Society~4. Money": {
+   "text": "money"
+  },
+  "Society~5. Bill": {
+   "text": "bill"
+  },
+  "Society~6. Marriage": {
+   "text": "marriage"
+  },
+  "Society~7. Team": {
+   "text": "team"
+  },
+  "Society~8. Race (ethnicity)": {
+   "text": "race (ethnicity)",
+   "say": "race"
+  },
+  "Society~9. Technology": {
+   "text": "technology"
+  }
+ }
+}

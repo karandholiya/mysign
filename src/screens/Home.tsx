@@ -1,26 +1,38 @@
-import { useText } from '../i18n/LanguageContext'
-import { american } from '../languages/american'
+import { useLanguage } from '../i18n/LanguageContext'
+import { useSignLanguages } from '../languages/SignLanguages'
 
 export function Home() {
-  const text = useText()
+  const { text, language: shown } = useLanguage()
+  const { current } = useSignLanguages()
   return (
     <main className="home">
       <h1>{text.tagline}</h1>
       <p className="lead">{text.intro}</p>
-      <a className="button button--huge" href="#/talk">
-        {text.home.talk}
-        <small>
-          {text.languages.american} · {text.home.signs.replace('{count}', String(american.signs.length))}
-        </small>
+      <div className="home__main">
+        <a className="button button--huge" href="#/talk">
+          {text.home.talk}
+          <small>{text.home.talkHelp}</small>
+        </a>
+        <a className="button button--huge button--plain" href="#/conversation">
+          {text.home.conversation}
+          <small>{text.home.conversationHelp}</small>
+        </a>
+      </div>
+      <a className="home__language" href="#/languages">
+        <span>
+          <strong>{current.name[shown]}</strong>
+          {text.home.signs.replace('{count}', String(current.signs.length))}
+        </span>
+        <span className="home__change">{text.home.change}</span>
       </a>
-      <a className="button button--huge button--plain" href="#/conversation">
-        {text.home.conversation}
-        <small>{text.home.conversationHelp}</small>
-      </a>
-      <p className="note">{text.home.next}</p>
-      <a className="button button--accent" href="#/camera">
-        {text.home.checkCamera}
-      </a>
+      <div className="home__more">
+        <a className="button button--accent" href="#/camera">
+          {text.home.checkCamera}
+        </a>
+        <a className="button button--accent" href="#/test">
+          {text.home.test}
+        </a>
+      </div>
     </main>
   )
 }

@@ -1,5 +1,6 @@
 import { rankSigns } from '../core/chances'
 import { evenOut } from '../core/evenOut'
+import { applyLayer } from '../core/layer'
 import { toModelInput } from '../core/modelInput'
 import type { TrackedFrame } from '../core/types'
 import type { Sign, SignLanguage } from '../languages/types'
@@ -54,11 +55,12 @@ export async function askModel(images: TrackedFrame[]): Promise<SignAnswer> {
   return (await worker.ask({ type: 'score', input }, [input.buffer])) as SignAnswer
 }
 
-export async function loadRecogniser({ signs }: SignLanguage): Promise<Recogniser> {
+export async function loadRecogniser({ signs, layer }: SignLanguage): Promise<Recogniser> {
   await loadModel()
   return {
     async recognise(images) {
-      const { scores } = await askModel(images)
+      const answer = await askModel(images)
+      const scores = layer ? applyLayer(layer, answer.summary) : answer.scores
       return rankSigns(scores).map(({ index, ...guess }) => ({ sign: signs[index]!, ...guess }))
     },
   }

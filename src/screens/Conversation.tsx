@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useCaptions } from '../captions/useCaptions'
 import { isQuestion } from '../core/isQuestion'
 import { useLanguage } from '../i18n/LanguageContext'
-import { american } from '../languages/american'
+import { useSignLanguages } from '../languages/SignLanguages'
 import { Signer } from '../signer/Signer'
 import { useSpeech } from '../speech/useSpeech'
-
-const signLanguage = american
 
 /** Languages the other person can speak. Each name is written in its own language. */
 const SPOKEN = {
@@ -27,6 +25,7 @@ function firstChoice(interfaceLanguage: string): string {
 
 export function Conversation() {
   const { language, text } = useLanguage()
+  const { current: signLanguage } = useSignLanguages()
   const [spoken, setSpoken] = useState(() => firstChoice(language))
   const speech = useSpeech(signLanguage.speech)
   const { state, problem, captions, ...actions } = useCaptions(spoken, speech.speaking)
@@ -114,7 +113,10 @@ export function Conversation() {
         )}
       </section>
 
-      <Signer language={signLanguage} speech={speech} />
+      <Signer key={signLanguage.id} language={signLanguage} speech={speech} />
+      <a className="link" href="#/languages">
+        {signLanguage.name[language]}
+      </a>
       <p className="note">{words.privacy}</p>
     </main>
   )

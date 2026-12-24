@@ -3,11 +3,15 @@ import { useLanguage } from './i18n/LanguageContext'
 import { CameraCheck } from './screens/CameraCheck'
 import { Conversation } from './screens/Conversation'
 import { Home } from './screens/Home'
+import { Languages } from './screens/Languages'
 import { Talk } from './screens/Talk'
+import { TestPage } from './screens/TestPage'
 
 const SCREENS: Record<string, () => ReactNode> = {
   '/talk': Talk,
   '/conversation': Conversation,
+  '/languages': Languages,
+  '/test': TestPage,
   '/camera': CameraCheck,
 }
 

@@ -26,6 +26,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+INDIAN SIGN LANGUAGE PACK
+Learned from INCLUDE: A Large Scale Dataset for Indian Sign Language
+Recognition, by Advaith Sridhar, Rohith Gandhi Ganesan, Pratyush Kumar and
+Mitesh Khapra (2020). Signed by deaf students of St. Louis School for the
+Deaf, Adyar, Chennai.
+https://zenodo.org/records/4010759
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+Changes: the videos were turned into movement points, and only what was
+learned from them is in the app. The videos themselves are not included.
+
 TEST VIDEOS (not included in the app)
 PopSign ASL v1.0, Georgia Institute of Technology.
 Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/

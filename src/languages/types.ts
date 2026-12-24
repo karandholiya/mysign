@@ -1,4 +1,5 @@
 import type { Limits } from '../core/judge'
+import type { Layer } from '../core/layer'
 
 export interface Sign {
   /** Shown on the screen. */
@@ -9,10 +10,16 @@ export interface Sign {
 
 /** Everything the app needs to know about one sign language. */
 export interface SignLanguage {
-  id: 'american'
-  /** Language of the spoken words, such as "en-US". */
+  id: string
+  /** The name of the language, in both languages of the interface. */
+  name: { en: string; fr: string }
+  /** Language of the words, such as "en-US". */
   speech: string
   /** The app only speaks when the model is at least this sure. Otherwise it asks. */
   limits: Limits
   signs: Sign[]
+  /** Who made the recordings, and under which licence. */
+  credit: string
+  /** Turns the model's summary of a movement into scores. American has none: the model itself is American. */
+  layer: Layer | null
 }

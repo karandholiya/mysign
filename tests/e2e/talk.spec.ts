@@ -71,4 +71,8 @@ test('still recognises signs after the server is gone', async ({ page }) => {
   await page.goto('http://localhost:4198/#/talk')
   await page.reload()
   await expect(words(page).first()).toHaveText('girl', { timeout: 45_000 })
+
+  await page.goto('http://localhost:4198/#/languages')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Indian Sign Language' })).toBeVisible()
 })

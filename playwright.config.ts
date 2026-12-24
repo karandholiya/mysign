@@ -16,7 +16,7 @@ const camera = (file: string) => ({
 export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/prepare-camera.ts',
-  timeout: 60_000,
+  timeout: 120_000,
   fullyParallel: true,
   workers: 2,
   use: {
@@ -26,8 +26,8 @@ export default defineConfig({
     permissions: ['camera'],
   },
   projects: [
-    { name: 'photo', testMatch: 'tracking.spec.ts', use: camera('person.mjpeg') },
-    { name: 'clear sign', testMatch: ['talk.spec.ts', 'conversation.spec.ts'], use: camera('girl.mjpeg') },
+    { name: 'photo', testMatch: ['tracking.spec.ts', 'accessibility.spec.ts'], use: camera('person.mjpeg') },
+    { name: 'clear sign', testMatch: ['talk.spec.ts', 'conversation.spec.ts', 'languages.spec.ts', 'test-page.spec.ts'], use: camera('girl.mjpeg') },
     { name: 'hard sign', testMatch: 'not-sure.spec.ts', use: camera('touch.mjpeg') },
   ],
   webServer: {

@@ -7,7 +7,7 @@ import { openScorePage } from './scorePage.mjs'
 const [points, output, expected = '0'] = process.argv.slice(2)
 await mkdir(output, { recursive: true })
 const done = new Set((await readdir(output)).map((name) => name.replace(/\.f32$/, '')))
-const page = await openScorePage(4187)
+const page = await openScorePage(Number(process.env.PORT ?? 4187))
 let quiet = 0
 while (true) {
   const names = (await readdir(points)).map((name) => name.replace(/\.clip$/, ''))

@@ -76,44 +76,61 @@ const started = Date.now()
 let finished = 0
 let images = 0
 
-async function work(browser, processor) {
+/** Long runs slowly fill up the memory, so every window is replaced after this many clips. */
+const CLIPS_PER_WINDOW = 80
+
+async function openWindow(processor) {
+  const browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage()
   page.on('pageerror', (error) => console.log('page error:', error.message))
-  let current = null
-  await page.route('**/clip', (route) => route.fulfill({ body: current, contentType: 'video/mp4' }))
+  const clip = { current: null }
+  await page.route('**/clip', (route) => route.fulfill({ body: clip.current, contentType: 'video/mp4' }))
   await page.goto(`http://localhost:${values.port}/research/track.html#${processor}`)
   await page.waitForFunction(() => 'trackClip' in window)
-  console.log('tracker ready on', await page.evaluate(async () => (await window.start()).processor))
+  await page.evaluate(() => window.start())
+  return { browser, page, clip, used: 0 }
+}
+
+async function work(processor) {
+  let open = await openWindow(processor)
   while (finished < Number(values.limit)) {
-    const clip = values.reverse ? todo.pop() : todo.shift()
-    if (!clip) {
+    const next = values.reverse ? todo.pop() : todo.shift()
+    if (!next) {
       if (!waitingForMore()) break
       await wait(10_000)
       await lookForClips()
       continue
     }
-    const { id, read } = clip
-    if (await exists(join(to, `${id}.clip`))) continue
+    if (await exists(join(to, `${next.id}.clip`))) continue
+    if (open.used++ >= CLIPS_PER_WINDOW || !open.browser.isConnected()) {
+      await open.browser.close().catch(() => {})
+      open = await openWindow(processor)
+    }
     try {
-      current = await read()
-      const { data, ...info } = await page.evaluate((shoulders) => window.trackClip('/clip', shoulders), Number(values.shoulders))
-      await writeFile(join(to, `${id}.clip`), Buffer.from(data, 'base64'))
+      open.clip.current = await next.read()
+      const { data, ...info } = await open.page.evaluate(
+        (shoulders) => window.trackClip('/clip', shoulders),
+        Number(values.shoulders),
+      )
+      await writeFile(join(to, `${next.id}.clip`), Buffer.from(data, 'base64'))
       images += info.images
       finished++
       if (finished <= 2 || finished % 50 === 0) {
         const speed = images / ((Date.now() - started) / 1000)
-        console.log(`${finished} done, ${todo.length} waiting | ${id} ${JSON.stringify(info)} | ${speed.toFixed(1)} images/s`)
+        console.log(`${finished} done, ${todo.length} waiting | ${next.id} ${JSON.stringify(info)} | ${speed.toFixed(1)} images/s`)
       }
     } catch (error) {
-      console.log(`FAILED ${id}: ${String(error).slice(0, 200)}`)
+      console.log(`FAILED ${next.id}: ${String(error).slice(0, 200)}`)
+      open.used = Infinity // continue in a fresh window
+      next.tries = (next.tries ?? 0) + 1
+      if (next.tries < 3) todo.push(next)
+      await wait(2000)
     }
   }
-  await page.close()
+  await open.browser.close()
 }
 
-const browser = await chromium.launch({ channel: 'chrome' })
-const windows = (count, processor) => Array.from({ length: Number(count) }, () => work(browser, processor))
+const windows = (count, processor) => Array.from({ length: Number(count) }, () => work(processor))
 await Promise.all([...windows(values.gpu, 'gpu'), ...windows(values.cpu, 'cpu')])
 console.log(`finished: ${finished} clips, ${images} images in ${((Date.now() - started) / 60000).toFixed(1)} min`)
-await browser.close()
 await server.close()

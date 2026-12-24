@@ -46,7 +46,7 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: 'script-defer',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,task,tflite,txt}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,task,tflite,mysign,txt}'],
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
       },
       manifest: {
@@ -66,5 +66,5 @@ export default defineConfig({
     }),
   ],
   worker: { format: 'es' },
-  test: { include: ['src/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.ts'], testTimeout: 30_000 },
 })

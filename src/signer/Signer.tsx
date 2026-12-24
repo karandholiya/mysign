@@ -1,14 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { distanceAdvice } from '../core/distanceAdvice'
-import { judge } from '../core/judge'
+import { useCallback, useEffect, useState } from 'react'
+import type { Verdict } from '../core/judge'
 import { lookAlikes } from '../core/lookAlikes'
-import { SignDetector, type Phase } from '../core/signDetector'
-import type { TrackedFrame } from '../core/types'
-import { useText } from '../i18n/LanguageContext'
+import { useLanguage, useText } from '../i18n/LanguageContext'
 import type { Sign, SignLanguage } from '../languages/types'
-import { loadRecogniser, type Guess, type Recogniser } from '../recognition/recogniser'
+import type { Guess } from '../recognition/recogniser'
 import type { Speech } from '../speech/useSpeech'
-import { CameraView, type TrackingInfo } from '../tracking/CameraView'
+import { SignCamera } from './SignCamera'
 
 const spoken = (sign: Sign) => sign.say ?? sign.text
 
@@ -19,17 +16,11 @@ interface Props {
 
 /** Camera on one side, the recognised words in large text on the other. */
 export function Signer({ language, speech }: Props) {
-  const text = useText()
+  const { text, language: shown } = useLanguage()
   const [voiceOn, setVoiceOn] = useState(true)
   const [phrase, setPhrase] = useState<Sign[]>([])
   /** The most likely signs, when the app is not sure and has to ask. */
   const [choices, setChoices] = useState<Guess[]>([])
-  /** Null until the camera and the trackers have started. */
-  const [phase, setPhase] = useState<Phase | null>(null)
-  const [advice, setAdvice] = useState<ReturnType<typeof distanceAdvice>>(null)
-  const [thinking, setThinking] = useState(false)
-  const { recogniser, failed, retry } = useRecogniser(language)
-  const detector = useRef(new SignDetector())
 
   const addSign = useCallback(
     (sign: Sign) => {
@@ -39,26 +30,9 @@ export function Signer({ language, speech }: Props) {
     },
     [voiceOn, speech.say],
   )
-
-  const recognise = async (images: TrackedFrame[]) => {
-    if (!recogniser) return
-    setThinking(true)
-    try {
-      const verdict = judge(await recogniser.recognise(images), language.limits)
-      if (verdict.sure) addSign(verdict.guess.sign)
-      else setChoices(verdict.choices)
-    } catch (error) {
-      console.error(error)
-    } finally {
-      setThinking(false)
-    }
-  }
-
-  const onTrack = ({ frame }: TrackingInfo) => {
-    const { phase, sign } = detector.current.add(frame)
-    setPhase(phase)
-    setAdvice(distanceAdvice(frame.body))
-    if (sign) void recognise(sign)
+  const onSign = (verdict: Verdict<Guess>) => {
+    if (verdict.sure) addSign(verdict.guess.sign)
+    else setChoices(verdict.choices)
   }
 
   const undo = () => {
@@ -79,27 +53,26 @@ export function Signer({ language, speech }: Props) {
     speech.say(phrase.map(spoken).join(', '))
   }
 
-  const status = !recogniser || !phase ? 'loading' : thinking ? 'thinking' : phase
-  const message = status === 'waiting' && (advice === 'closer' || advice === 'back') ? advice : status
-
   return (
     <>
       <div className="talk__layout">
-        <div className="talk__camera" data-status={status}>
-          <CameraView onTrack={onTrack} />
-          <p className="talk__status" role="status">
-            {text.talk.status[message]}
-          </p>
-        </div>
+        <SignCamera language={language} onSign={onSign} />
 
         <section className="board" data-speaking={speech.speaking}>
           {choices.length > 0 && (
-            <Question choices={choices} onChoose={addSign} onNone={() => setChoices([])} />
+            <Question
+              choices={choices}
+              lang={language.speech}
+              onChoose={addSign}
+              onNone={() => setChoices([])}
+            />
           )}
           <p className="board__phrase" aria-live="polite" data-length={sizeOf(phrase)}>
-            {phrase.length === 0 && choices.length === 0 && <span className="board__empty">{text.talk.empty}</span>}
+            {phrase.length === 0 && choices.length === 0 && (
+              <span className="board__empty">{text.talk.empty}</span>
+            )}
             {phrase.map((sign, index) => (
-              <span key={index} className="board__word" lang="en">
+              <span key={index} className="board__word" lang={language.speech}>
                 {sign.text}{' '}
               </span>
             ))}
@@ -120,7 +93,11 @@ export function Signer({ language, speech }: Props) {
         </section>
 
         <div className="talk__actions">
-          <button className="button" onClick={repeat} disabled={phrase.length === 0 || speech.state === 'missing'}>
+          <button
+            className="button"
+            onClick={repeat}
+            disabled={phrase.length === 0 || speech.state === 'missing'}
+          >
             {text.talk.repeat}
           </button>
           <button className="button button--plain" onClick={undo} disabled={phrase.length === 0}>
@@ -131,16 +108,14 @@ export function Signer({ language, speech }: Props) {
           </button>
         </div>
       </div>
-
-      {failed && (
-        <div className="alert" role="alert">
-          {text.talk.failed}{' '}
-          <button className="link" onClick={retry}>
-            {text.camera.retry}
-          </button>
-        </div>
+      {speech.state === 'missing' && (
+        <p className="alert">
+          {text.talk.voiceMissing.replace(
+            '{language}',
+            new Intl.DisplayNames([shown], { type: 'language' }).of(language.speech.split('-')[0]!) ?? '',
+          )}
+        </p>
       )}
-      {speech.state === 'missing' && <p className="alert">{text.talk.voiceMissing}</p>}
     </>
   )
 }
@@ -148,10 +123,12 @@ export function Signer({ language, speech }: Props) {
 /** Shown when the app is not sure. It speaks only after the person has chosen. */
 function Question({
   choices,
+  lang,
   onChoose,
   onNone,
 }: {
   choices: Guess[]
+  lang: string
   onChoose: (sign: Sign) => void
   onNone: () => void
 }) {
@@ -176,7 +153,7 @@ function Question({
       <div className="question__choices">
         {choices.map(({ sign }, index) => (
           <button key={sign.text} className="choice" onClick={() => onChoose(sign)}>
-            <kbd>{index + 1}</kbd> <span lang="en">{sign.text}</span>
+            <kbd>{index + 1}</kbd> <span lang={lang}>{sign.text}</span>
           </button>
         ))}
       </div>
@@ -191,33 +168,6 @@ function Question({
 function sizeOf(phrase: Sign[]): 'short' | 'medium' | 'long' {
   const letters = phrase.reduce((sum, { text }) => sum + text.length + 1, 0)
   return letters < 24 ? 'short' : letters < 60 ? 'medium' : 'long'
-}
-
-function useRecogniser(language: SignLanguage) {
-  const [recogniser, setRecogniser] = useState<Recogniser | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let current = true
-    setRecogniser(null)
-    loadRecogniser(language).then(
-      (loaded) => current && setRecogniser(loaded),
-      (error: unknown) => {
-        console.error(error)
-        if (current) setFailed(true)
-      },
-    )
-    return () => {
-      current = false
-    }
-  }, [language, attempt])
-
-  const retry = () => {
-    setFailed(false)
-    setAttempt((n) => n + 1)
-  }
-  return { recogniser, failed, retry }
 }
 
 /** Shows sound to people who cannot hear it. */

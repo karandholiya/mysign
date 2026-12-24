@@ -9,6 +9,9 @@ import type { SignLanguage } from './types'
  */
 export const american: SignLanguage = {
   id: 'american',
+  name: { en: 'American Sign Language', fr: 'Langue des signes américaine' },
+  credit: 'Model by hoyso48 (MIT). Recordings: PopSign ASL, Georgia Tech (CC BY 4.0).',
+  layer: null,
   speech: 'en-US',
   limits: { score: 7.6, chance: 0.5 },
   // In the order of the model's scores. Do not sort.

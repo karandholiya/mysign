@@ -207,9 +207,104 @@ will get. In my case it revealed a big difference between the two halves.
 Precision. The app speaks for a person, so a wrong word can embarrass or mislead. A missed word
 only costs a click. That is why I accepted fewer automatic answers for almost no wrong ones.
 
-## Stage 6: Conversation
+## Stage 4: Indian signs
 
-(Stages 4 and 5, Indian and French signs, were still being prepared when this was built.)
+### What we built
+
+262 Indian signs, on top of the same model that knows American signs.
+
+```
+real videos ─> tracking ─> American model ─> summary (1152 numbers) ─> Indian layer ─> word
+4,284, once  (stage 1)   (not changed)    of the movement           (0.7 MB)
+```
+
+| File | Job |
+|---|---|
+| `src/core/layer.ts` | Compares a movement with every sign of the language |
+| `research/track-clips.mjs` | Turns videos into movement points |
+| `research/sessions.mjs` | Finds out which clips were recorded together |
+| `research/make_pack.py` | Learns the layer, tests it fairly and writes the pack |
+| `research/nearest.py` | The simple method, to compare with |
+
+### Why we did it this way
+
+**Transfer learning.** 4,284 videos for 262 signs is about 16 per sign, far too few to train a
+large model. But a model that can tell American signs apart has already learned what matters in a
+movement: hand shape, place, direction. Just before its last step it describes every movement with
+1152 numbers. We keep all of that and learn only a new last step.
+
+**A layer without training steps.** The method is called linear discriminant analysis. It looks at
+the average of every sign, and at how much people vary around that average. Then it keeps the 128
+directions in which signs differ most and people least. It takes a second and has little to tune.
+
+**It had to beat the simple method.** Our plan was to start with dynamic time warping and the
+nearest example, and to use something else only if a test shows it is better. On the same clips,
+tested in the same way:
+
+| | Right | In the top 3 |
+|---|---|---|
+| Time warping + nearest example | 54.3% | 71.9% |
+| American model + Indian layer | 84.2% | 94.3% |
+
+**A fair test needs other people.** The dataset does not say who signs in which video. The camera
+numbered its files, so clips that were filmed one after another belong to one session. Every clip is
+tested by a layer that never saw that session. Without this, the test would mostly measure whether
+the app knows the same person in the same shirt.
+
+### What we measured
+
+4,284 videos in 89 sessions. The best guess is right in 84.2% and the right word is in the top 3
+in 94.3%. The lowest session got 54.2%, the highest 100.0%. More people help a lot: signs that
+the layer could learn from only one other session got 77.4%.
+
+Some mistakes cannot be solved by a better model: “cold” and “winter”, “dress” and “clothing”, “man” and “male” look the same
+in these videos.
+
+With the "not sure" mode, limits chosen on half of the people and signs, and checked on the other half:
+
+| | Result |
+|---|---|
+| Says the right word by itself | 43.9% |
+| Says a wrong word | 0.9% |
+| Asks, with the right word among the three | 49.8% |
+| Asks, but the right word is missing | 5.4% |
+| Speaks although the sign is unknown | 5.1% |
+
+For the last row we hid a quarter of the signs from the layer and then showed them to it.
+
+### Your turn: `similarity`
+
+Open `src/core/similarity.ts`. The Languages screen uses it to warn about signs that look alike.
+
+1. Go through both lists at once with a `for` loop. Keep three sums: `a` times `b`, `a` times `a`,
+   and `b` times `b`.
+2. If the second or third sum is 0, return 0.
+3. Otherwise return the first sum divided by `Math.sqrt` of the second and of the third.
+4. In `similarity.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+
+When it works, choose Indian Sign Language on the Languages screen. Some signs now show which other
+sign they look like.
+
+### Interview questions
+
+**1. What is transfer learning, and why did it work here?**
+You reuse what a model learned from one task for another. Hands, faces and movement are the same in
+every sign language; only the meaning differs. So the general part of the American model could stay,
+and only the last step had to be learned again from a few videos per sign.
+
+**2. How can a test result be too good to be true?**
+When the test contains what the model has already seen. If one person signs "hello" four times and
+three of them are used for learning, the fourth is easy. I tested only on sessions that were left out.
+One weakness remains and I say so: the same person may have come back in other clothes.
+
+**3. You did not use a neural network for the last step. Why?**
+With 16 examples per sign, a large new network would mostly learn them by heart. This method has few
+choices to get wrong. I also tried to add the raw hand positions to the summary. On 3,192 clips that
+raised the right answers from 84.2% to 87.3%, but the app could speak by itself only a little more often
+(41.9% to 45.7%). It needs a second path through the code and larger packs, so I left it out for
+now. It is the first thing I would try next.
+
+## Stage 6: Conversation
 
 ### What we built
 
@@ -270,3 +365,135 @@ and I say so.
 **3. Why split the caption logic from the React hook?**
 `addResults` is a pure function: the same input gives the same output, without a browser. It can be
 tested in a millisecond. The hook only deals with starting, stopping and errors.
+
+## Stage 7: Language packs
+
+### What we built
+
+A language is now one small file, `indian.mysign`, with the names of the signs, the limits, the
+credits and the layer. On the Languages screen you can choose a language, search its signs, save it
+as a file and add a file that somebody else made.
+
+| File | Job |
+|---|---|
+| `src/languages/pack.ts` | Writes and reads the file, and checks everything in it |
+| `src/languages/savedPacks.ts` | Keeps added packs in IndexedDB |
+| `src/languages/SignLanguages.tsx` | Tells every screen which language is in use |
+| `src/screens/Languages.tsx` | Choose, search, save, add, remove |
+
+### Why we did it this way
+
+**A new language without new code.** The large model stays the same for every language. That is why a
+pack is 0.7 MB instead of 11 MB, and why a school or a deaf association could make its own.
+
+**Text and numbers in one file.** The description is JSON, easy to read and extend. The layer is
+180,000 numbers. As text they would be about four times larger and slower to read.
+
+**Never trust a file.** A pack can come from anyone. We check the first bytes, the sizes, every
+number and every text before we use it. A pack contains data only, never code.
+
+### Your turn: `simplify`
+
+Open `src/core/simplify.ts`. The search uses it, so that "ete" finds "Été".
+
+1. `toLowerCase()` makes the letters small.
+2. `normalize('NFD')` splits "é" into "e" and a loose accent. Remove the loose accents with
+   `replace(/\p{Diacritic}/gu, '')`.
+3. `trim()` removes the spaces around the text. `replace(/\s+/g, ' ')` turns many spaces into one.
+4. In `simplify.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+
+### Interview questions
+
+**1. Why IndexedDB and not localStorage?**
+localStorage holds only text, about 5 MB, and stops the page while it reads. IndexedDB stores
+binary files of any reasonable size and works in the background. The chosen language is one short
+word, so that one does live in localStorage.
+
+**2. How do you read a file from an unknown source safely?**
+Assume it is wrong until every check has passed: is it our format, do the sizes fit, are all numbers
+finite, are texts short and really text? React shows texts as text, so a sign named `<script>` does
+nothing. The tests include damaged and made-up files.
+
+**3. What happens when the shared model changes?**
+Old packs would no longer fit, because the 1152 numbers would mean something else. The file starts
+with `MYSIGN01`. With a new model that becomes 02, and the app can refuse an old pack with a clear message
+instead of giving wrong answers.
+
+## Stage 8: Test page
+
+### What we built
+
+You sign ten words, then make five movements that are not signs. The app counts what it would have
+said. You can save the result as a file. Only words and counts are saved, no movement and no video.
+
+| File | Job |
+|---|---|
+| `src/core/testScore.ts` | Puts every attempt in one of five groups |
+| `src/screens/TestPage.tsx` | The test itself |
+| `src/signer/SignCamera.tsx` | Camera and recognition, shared with Talk and Conversation |
+
+### Why we did it this way
+
+**Not one number.** "80% accurate" hides what matters. Saying a wrong word is worse than asking, so
+the page counts both separately. It also counts how often the app speaks when you did not sign.
+
+**The same code as the real screens.** Test, Talk and Conversation share one camera component and the
+same `judge`. A test with its own copy could pass while the real screen fails.
+
+### Your turn: `marginOfError`
+
+Open `src/core/marginOfError.ts`. It shows how much a small test can be off.
+
+1. If `total` is 0, return `null`.
+2. `p` is `count / total`.
+3. Return `1.96 * Math.sqrt((p * (1 - p)) / total)`.
+4. In `marginOfError.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+
+When it works, the Test page shows, for example, "7 of 10 (70% ± 28%)".
+
+One warning: with very few attempts, or with 0% or 100%, this formula is too optimistic. It says
+"± 0%" for 10 of 10. Look up the "Wilson interval" to see how statisticians solve that.
+
+### Interview questions
+
+**1. Your app gets 7 of 10 right. What can you say about it?**
+Little. The real share is probably somewhere between 40% and 90%. For ± 5% you need more than 300
+attempts, and they should come from different people.
+
+**2. Why test movements that are not signs?**
+People scratch their nose between signs. If the app speaks then, it is useless, whatever its accuracy
+on real signs. Tests with only valid input miss this kind of mistake.
+
+**3. How would you test it with real users?**
+Ask fluent deaf signers, in their own room with their own camera, and pay them for their time. Compare per person,
+not only the average. And ask what bothers them: numbers do not show that.
+
+## Stage 9: Design and accessibility
+
+### What we built
+
+One calm design for all screens, checked automatically: every screen, in both languages, on a phone and
+on a laptop, against the accessibility rules of axe-core.
+
+### Why we did it this way
+
+**Every sound can be seen.** While the voice speaks, waves move on the screen. If no voice works
+offline, the app says so instead of staying silent.
+
+**Colour is never the only signal.** A right answer in the test has a tick and a wrong one a cross.
+
+**Everything works with the keyboard.** The three words of a question are the keys 1, 2 and 3.
+
+### Interview questions
+
+**1. What can an automatic accessibility test find, and what not?**
+Missing labels, low contrast, a wrong order of headings. It cannot tell whether a text is clear or
+whether the app is useful to a deaf person. For that you need people.
+
+**2. How did you support two languages?**
+All texts live in one file per language, and TypeScript refuses to build if a text is missing. Words
+that are spoken or signed carry a `lang` attribute, so a screen reader pronounces them correctly.
+
+**3. What would you do next?**
+Test with deaf signers before anything else. Then more languages from datasets with a clear licence, and whole
+sentences, which need a different kind of model, because sign languages have their own grammar.
