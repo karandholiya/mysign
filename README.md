@@ -1,49 +1,100 @@
 # MySign
 
-Sign to the camera. MySign shows the word in large letters and says it out loud. Free, open
-source, and everything stays on your device.
+Sign to the camera. MySign shows the word in large letters and says it out loud. In a conversation,
+it also shows what the other person says. Free, open source, and everything stays on your device.
 
 **MySign is not a full translator, does not replace interpreters, and must not be used for
 emergencies.**
 
-> In development. Built so far: camera tracking, 250 single signs of American Sign Language, a
-> "not sure" mode, and captions for the other person. Indian Sign Language is being added.
-
-## Results so far
-
-American Sign Language, measured with the app's own code on 365 real videos from the PopSign test
-set (all 250 signs, 8 signers, 24 December 2026):
-
-| | Result |
+| Talk | Not sure? It asks |
 |---|---|
-| The model's best guess is right | 93.2% |
-| The right word is in the top 3 | 98.6% |
-| Lowest and highest signer | 80.3% and 100% |
-| Signs missed or counted twice | 0 of 365 |
-| Time to recognise one sign | 37 ms (median, Core Ultra 5 225H) |
+| ![A recognised word in large letters](docs/talk.png) | ![Three possible words to choose from](docs/not-sure.png) |
 
-The app does not always say its best guess. When it is not sure, it shows three words and waits.
-Checked with limits that were chosen on other people and other signs:
-
-| | Result |
+| Sign languages | Test |
 |---|---|
-| Says the right word by itself | 68.8% |
-| Says a wrong word | 0.0% (0 of 365) |
-| Asks, with the right word among the three | 29.9% |
-| Speaks although the sign is unknown | 5.3% (303 clips of 187 Indian signs) |
+| ![Choosing a sign language](docs/languages.png) | ![Test results](docs/test.png) |
 
-These are short videos of one sign each, not a live conversation, so expect lower results in daily
-use. [research/](research/README.md) explains how to repeat the measurement.
+The pictures show only the points that MySign follows, not the person.
+
+## What it does
+
+- **Talk:** recognises 250 signs of American Sign Language and 262 signs of Indian Sign Language,
+  shows the word and speaks it, with undo and repeat
+- **Not sure:** shows the three most likely words and speaks only after you choose
+- **Conversation:** the other person's speech becomes large captions, on the device
+- **Sign languages:** choose, search the signs, and add other languages from a file
+- **Test:** measure how well it works for you
+- In English and French, with keyboard control, on computers and phones. It works offline after the
+  first visit
+
+## Results
+
+Measured on 24 December 2026 with the app's own code, on real videos of people signing one word.
+
+| | American | Indian |
+|---|---|---|
+| Videos, signs | 365, 250 | 4,284, 262 |
+| People | 8 signers | 89 recording sessions |
+| Best guess is right | 93.2% | 84.2% |
+| Right word is in the top 3 | 98.6% | 94.3% |
+| Lowest and highest person or session | 80.3% and 100% | 54.2% and 100.0% |
+
+The app does not always say its best guess. When it is not sure, it asks. With limits that were
+chosen on other people and other signs:
+
+| | American | Indian |
+|---|---|---|
+| Says the right word by itself | 68.8% | 43.9% |
+| Says a wrong word | 0.0% | 0.9% |
+| Asks, with the right word among the three | 29.9% | 49.8% |
+| Asks, but the right word is missing | 1.4% | 5.4% |
+| Speaks although the sign is unknown | 5.3% | 5.1% |
+
+Recognising a sign takes 37 ms (median, Core Ultra 5 225H). For Indian signs, the plan's first method, time
+warping with the nearest example, got 54.3% on the same videos.
+[research/](research/README.md) explains how to repeat this.
 
 ## Limits
 
-- It knows 250 single signs, one at a time. It does not understand sentences or grammar.
-- The signs come from people who signed with one hand while holding a phone. Two-handed signing
-  may be recognised less well.
-- We do not know whether the model was trained on some of the people in our test clips. A new
-  person may get lower results.
-- Captions need a recent Chrome on a computer. The browser downloads the language once.
-- Words are only spoken when the device has an English voice that works offline.
+- **Single words only.** It does not understand sentences or the grammar of a sign language.
+- **Expect lower results in daily use.** These are clean videos of one sign each. Nobody has tested the app
+  with deaf signers in real conversations yet.
+- **Few people.** The Indian videos were made in one school in Chennai, and signs differ between
+  regions. The dataset does not say who signs, so one person may appear in several sessions.
+- **American:** learned from people who signed with one hand while holding a phone. We do not know
+  whether the model was trained on some of the people in our test.
+- **Some signs look the same** to the app, for example “cold” and “winter”, “dress” and “clothing”, “man” and “male”.
+- **Captions** need a recent Chrome on a computer. The browser downloads the spoken language once. We have not
+  measured their quality.
+- **Voice** needs a voice on the device that works offline. Otherwise words are only shown.
+
+## Privacy
+
+There is no server, no account and no tracking. Camera pictures become points in memory and are thrown
+away at once. Nothing you sign or say is saved. The browser itself blocks every connection to another
+address, and a test checks that.
+
+## How it works
+
+```
+camera ─> MediaPipe: hands, body, face ─> start and end of a sign ─> sign model ─> sure? ─> word, voice
+          (3 threads)                     (hands up, hands down)     (own thread)    │
+                                                                          │          └─ no: ask
+                                                                          └─> layer of a language pack
+```
+
+One model serves all languages. It turns a movement into 1152 numbers. A language pack is a small
+file (0.7 MB) that compares those numbers with the signs of one language.
+
+| Folder | What is in it |
+|---|---|
+| `src/core/` | Plain logic with tests, no browser needed |
+| `src/tracking/`, `src/recognition/` | Camera, trackers and the sign model |
+| `src/languages/` | Language packs |
+| `src/screens/`, `src/signer/`, `src/captions/`, `src/speech/` | What you see and hear |
+| `research/` | Learning new languages and measuring results |
+
+Built with TypeScript, React, Vite, MediaPipe and LiteRT.js. [LEARN.md](LEARN.md) explains every step and why.
 
 ## Run it
 
@@ -62,14 +113,21 @@ Then open http://localhost:4173 in Chrome or Edge. The first build downloads the
 |---|---|
 | `npm run dev` | Development server, updates as you edit |
 | `npm test` | Logic tests |
-| `npm run test:e2e` | Tests in Chrome, with a photo and a real signer as the camera (run `npm run build` first) |
+| `npm run test:e2e` | Tests in Chrome, with a photo and real signers as the camera (run `npm run build` first) |
 
-See [LEARN.md](LEARN.md) for how it works and why.
+## Add another sign language
+
+You need videos of single signs from several people, and a licence that allows this use. Then follow
+[research/README.md](research/README.md#make-a-language-pack). The result is one `.mysign` file, which anyone
+can open on the Sign languages screen.
 
 ## Credits
 
 - Sign model: hoyso48, first place in Google's Isolated Sign Language Recognition competition (MIT)
-- Test clips: PopSign ASL v1.0, Georgia Tech (CC BY 4.0). They are not part of this repository
+- Indian signs: INCLUDE by Sridhar, Ganesan, Kumar and Khapra, signed by deaf students of St. Louis
+  School for the Deaf, Chennai ([CC BY 4.0](https://zenodo.org/records/4010759)). MySign contains what was learned from the
+  videos, not the videos
+- American test videos: PopSign ASL v1.0, Georgia Tech (CC BY 4.0)
 - Tracking: MediaPipe. Running the sign model: LiteRT.js. Both by Google (Apache 2.0)
 
 Full texts: [public/licences.txt](public/licences.txt).
