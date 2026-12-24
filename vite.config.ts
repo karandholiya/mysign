@@ -46,13 +46,13 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: 'script-defer',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,task}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,task,tflite,txt}'],
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
       },
       manifest: {
         name: 'MySign',
         short_name: 'MySign',
-        description: 'Teach the computer your own signs, and it speaks them aloud.',
+        description: 'Sign to the camera. MySign shows the word and says it out loud.',
         theme_color: '#3a1140',
         background_color: '#fff9ef',
         display: 'standalone',

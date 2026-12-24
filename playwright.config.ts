@@ -1,7 +1,18 @@
 import { resolve } from 'node:path'
 import { defineConfig } from '@playwright/test'
 
-// Tests the built app in the installed Chrome, with a photo playing as the camera.
+/** Plays a file as if it were the camera. */
+const camera = (file: string) => ({
+  launchOptions: {
+    args: [
+      '--use-fake-device-for-media-stream',
+      '--use-fake-ui-for-media-stream',
+      `--use-file-for-fake-video-capture=${resolve('tests/assets', file)}`,
+    ],
+  },
+})
+
+// Tests the built app in the installed Chrome.
 export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/prepare-camera.ts',
@@ -13,14 +24,11 @@ export default defineConfig({
     channel: 'chrome',
     locale: 'en-GB',
     permissions: ['camera'],
-    launchOptions: {
-      args: [
-        '--use-fake-device-for-media-stream',
-        '--use-fake-ui-for-media-stream',
-        `--use-file-for-fake-video-capture=${resolve('tests/assets/person.mjpeg')}`,
-      ],
-    },
   },
+  projects: [
+    { name: 'photo', testMatch: 'tracking.spec.ts', use: camera('person.mjpeg') },
+    { name: 'signer', testMatch: 'talk.spec.ts', use: camera('signer.mjpeg') },
+  ],
   webServer: {
     command: 'npm run preview -- --port 4174 --strictPort --bypass-lock',
     url: 'http://localhost:4174',

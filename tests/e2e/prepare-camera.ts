@@ -1,13 +1,24 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { chromium } from '@playwright/test'
+import { chromium, type Page } from '@playwright/test'
 
-/** Crops Google's MediaPipe test photo to a webcam-like 640 x 480 picture. */
-export default async function prepareCamera() {
-  const photo = await readFile('tests/assets/person.jpg').catch(() => {
-    throw new Error('Test photo missing. Run: node scripts/get-assets.mjs --test')
-  })
+/** Makes two pretend cameras: a still photo of a person, and a real person signing "girl". */
+export default async function prepareCameras() {
+  const [photo, video] = await Promise.all(
+    ['tests/assets/person.jpg', 'tests/assets/signer.mp4'].map((path) =>
+      readFile(path).catch(() => {
+        throw new Error(`${path} is missing. Run: node scripts/get-assets.mjs --test`)
+      }),
+    ),
+  )
   const browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage()
+  await writeFile('tests/assets/person.mjpeg', await fromPhoto(page, photo!))
+  await writeFile('tests/assets/signer.mjpeg', await fromVideo(page, video!))
+  await browser.close()
+}
+
+/** Crops Google's MediaPipe test photo to a webcam-like 640 x 480 picture. */
+async function fromPhoto(page: Page, photo: Buffer): Promise<Buffer> {
   const picture = await page.evaluate(async (source) => {
     const image = new Image()
     image.src = source
@@ -23,6 +34,34 @@ export default async function prepareCamera() {
     context.drawImage(image, 0, 40, image.width, 560, (640 - width) / 2, 0, width, 480)
     return canvas.toDataURL('image/jpeg', 0.92).split(',')[1]!
   }, `data:image/jpeg;base64,${photo.toString('base64')}`)
-  await browser.close()
-  await writeFile('tests/assets/person.mjpeg', Buffer.from(picture, 'base64'))
+  return Buffer.from(picture, 'base64')
+}
+
+/**
+ * Turns the phone video into 640 x 480 camera pictures at 30 per second. The first and
+ * last picture, with the hands down, are repeated for a second. Chrome plays it in a loop.
+ */
+async function fromVideo(page: Page, file: Buffer): Promise<Buffer> {
+  const pictures = await page.evaluate(async (source) => {
+    const video = document.createElement('video')
+    video.muted = true
+    video.src = source
+    await new Promise((done) => video.addEventListener('loadeddata', done, { once: true }))
+    const canvas = document.createElement('canvas')
+    canvas.width = 640
+    canvas.height = 480
+    const context = canvas.getContext('2d')!
+    const width = (video.videoWidth / video.videoHeight) * 480
+    const result: string[] = []
+    for (let time = 1 / 60; time < video.duration; time += 1 / 30) {
+      video.currentTime = time
+      await new Promise((done) => video.addEventListener('seeked', done, { once: true }))
+      context.drawImage(video, (640 - width) / 2, 0, width, 480)
+      result.push(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]!)
+    }
+    return result
+  }, `data:video/mp4;base64,${file.toString('base64')}`)
+  const still = (picture: string) => Array<string>(30).fill(picture)
+  const all = [...still(pictures[0]!), ...pictures, ...still(pictures.at(-1)!)]
+  return Buffer.concat(all.map((picture) => Buffer.from(picture, 'base64')))
 }

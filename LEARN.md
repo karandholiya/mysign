@@ -47,7 +47,7 @@ A test shuts the server down, reloads, and checks that tracking still works.
 
 ### Your turn: `isHandInFrame`
 
-Open `src/core/isHandInFrame.ts`. Stage 2 needs it to warn when a hand leaves the frame.
+Open `src/core/isHandInFrame.ts`. The camera check uses it to warn when a hand leaves the frame.
 
 1. Look at one point first. It is inside if `x` is at least `margin` and at most `1 - margin`.
    The same goes for `y`.
@@ -74,3 +74,69 @@ A Content Security Policy with `connect-src 'self'` makes the browser refuse oth
 even if a library tries. An automated test attempts to send data from the page and every worker
 and expects a policy violation. The limit: it protects against our code and libraries, not
 against a harmful browser extension or a compromised computer.
+
+## Stage 2: American signs
+
+### What we built
+
+A finished model for 250 American signs now runs in the browser, on the points from stage 1.
+
+```
+TrackedFrame ─> SignDetector ─> evenOut ─> toModelInput ─> sign model ─> rankSigns ─> word, voice
+               (start and end)  (30 per s)  (543 points)   (own thread)  (chances)
+```
+
+| File | Job |
+|---|---|
+| `src/core/signDetector.ts` | Finds where a sign starts and ends: hands up, then hands down |
+| `src/core/evenOut.ts` | Turns uneven camera timing into exactly 30 images per second |
+| `src/recognition/signWorker.ts` | Runs the sign model in a background thread |
+| `src/recognition/setFrameCount.ts` | Writes the length of the clip into the model file |
+| `src/speech/voices.ts` | Chooses a voice that works offline |
+| `research/` | Measures the app on real videos, with the app's own code |
+
+### Why we did it this way
+
+**A ready model instead of our own training.** It won Google's competition on these 250 signs and
+has an MIT licence. Training something equal would need far more data and computing power.
+
+**Even timing.** The model compares each image with the next one. The test videos have 30 images
+per second, but a webcam changes speed with the light, so `evenOut` blends images to 30 per second.
+
+**Changing the model file in memory.** LiteRT.js could not run a model whose input length varies.
+We write the real length into the file, then load it. That takes about 30 ms per sign.
+
+**Only offline voices.** Some browser voices send the text to a server. We only use voices marked
+`localService`. Without one, the word is still shown.
+
+### What we measured
+
+365 real videos, all 250 signs, 8 signers: **93.2% right, 98.6% in the top 3**. The weakest signer
+got 80.3% and the best 100%, so the average hides a lot. Many mistakes are look-alikes: aunt and
+not, stairs and jump, wake and awake. Some wrong answers were confident (cheek as smile, 0.84), so
+a simple limit on the score will not catch every mistake.
+
+### Your turn: `distanceAdvice`
+
+Open `src/core/distanceAdvice.ts`. It tells the signer to move closer or further back.
+
+1. Return `null` if there is no body, or if `body[11]` or `body[12]` is missing.
+2. The width is the distance between their `x` values. `Math.abs` makes it positive.
+3. Compare the width with 0.12 and 0.6.
+4. In `distanceAdvice.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+
+### Interview questions
+
+**1. How does the app know when a sign starts and ends?**
+It measures how high the wrists are, in shoulder widths, so distance does not matter. Hands above
+the resting line start a sign. Hands down for 400 ms end it. Very short movements are ignored.
+
+**2. How did you test it honestly?**
+On real videos of people signing, cut by the same code that runs in the app. I report the number of
+clips next to the result. I also say what I cannot know: the model may have seen some of these
+people in training, so a new person may get lower results.
+
+**3. Why can a softmax score of 0.9 still be wrong?**
+Softmax divides 100% over the 250 known signs, so something always wins, even when you scratch your
+nose. The score compares known signs with each other. It does not say "this is a sign I know".
+That is why stage 3 adds a "not sure" mode.

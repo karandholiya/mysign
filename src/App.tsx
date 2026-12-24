@@ -1,7 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLanguage } from './i18n/LanguageContext'
 import { CameraCheck } from './screens/CameraCheck'
 import { Home } from './screens/Home'
+import { Talk } from './screens/Talk'
+
+const SCREENS: Record<string, () => ReactNode> = {
+  '/talk': Talk,
+  '/camera': CameraCheck,
+}
 
 function useRoute(): string {
   const [route, setRoute] = useState(() => location.hash.slice(1))
@@ -19,7 +25,8 @@ function useRoute(): string {
 export function App() {
   const { language, setLanguage, text } = useLanguage()
   const route = useRoute()
-  const onHome = route !== '/camera'
+  const Screen = SCREENS[route] ?? Home
+  const onHome = Screen === Home
 
   return (
     <div className="app">
@@ -43,8 +50,10 @@ export function App() {
           </button>
         </nav>
       </header>
-      {onHome ? <Home /> : <CameraCheck />}
-      <footer className="footer">{text.limits}</footer>
+      <Screen />
+      <footer className="footer">
+        {text.limits} <a href="./licences.txt">{text.licences}</a>
+      </footer>
     </div>
   )
 }

@@ -6,6 +6,7 @@ import {
 } from '@mediapipe/tasks-vision'
 import type { DetectedHand } from '../core/assignHands'
 import type { BodyPoint, Point } from '../core/types'
+import { answerMessages } from '../workers/answer'
 
 export type Processor = 'GPU' | 'CPU'
 
@@ -17,11 +18,9 @@ export interface ModelResults {
 }
 export type ModelName = keyof ModelResults
 
-export type Request =
-  | { id: number; type: 'load'; model: ModelName; processor: Processor; base: string }
-  | { id: number; type: 'detect'; image: ImageBitmap }
-
-export type Reply = { id: number; result: unknown } | { id: number; error: string }
+export type ModelMessage =
+  | { type: 'load'; model: ModelName; processor: Processor; base: string }
+  | { type: 'detect'; image: ImageBitmap }
 
 type Detect = (image: ImageBitmap, time: number) => ModelResults[ModelName]
 
@@ -77,21 +76,17 @@ async function warmUp(run: Detect) {
   blank.close()
 }
 
-self.onmessage = async ({ data }: MessageEvent<Request>) => {
-  let reply: Reply
-  try {
-    if (data.type === 'load') {
-      detect = await load(data.model, data.processor, data.base)
-      await warmUp(detect)
-      reply = { id: data.id, result: null }
-    } else {
-      if (!detect) throw new Error('The model is not loaded')
-      // The worker's own clock always moves forward, which MediaPipe requires.
-      reply = { id: data.id, result: detect(data.image, performance.now()) }
-      data.image.close()
-    }
-  } catch (error) {
-    reply = { id: data.id, error: String(error) }
+answerMessages<ModelMessage>(async (message) => {
+  if (message.type === 'load') {
+    detect = await load(message.model, message.processor, message.base)
+    await warmUp(detect)
+    return null
   }
-  self.postMessage(reply)
-}
+  if (!detect) throw new Error('The model is not loaded')
+  try {
+    // The worker's own clock always moves forward, which MediaPipe requires.
+    return detect(message.image, performance.now())
+  } finally {
+    message.image.close()
+  }
+})

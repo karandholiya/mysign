@@ -1,15 +1,42 @@
 import type { Text } from './en'
 
 export const fr: Text = {
-  tagline: 'Vos signes, à voix haute.',
+  tagline: 'Signez. MySign le dit.',
   intro:
-    'Apprenez à MySign vos propres signes, dans n’importe quelle langue des signes. Il apprend de vous, sur cet appareil.',
+    'MySign observe vos signes avec la caméra, affiche le mot en grandes lettres et le dit à voix haute. Tout reste sur cet appareil.',
   back: 'Accueil',
   home: {
-    teach: 'Apprendre un signe',
     talk: 'Commencer à parler',
-    soon: 'Bientôt disponible',
+    signs: '{count} signes',
+    next: 'Les langues des signes indienne et française arrivent ensuite.',
     checkCamera: 'Vérifier ma caméra',
+  },
+  languages: {
+    american: 'Langue des signes américaine',
+  },
+  talk: {
+    empty: 'Faites un signe. Le mot apparaît ici, en anglais.',
+    status: {
+      loading: 'Chargement des signes…',
+      waiting: 'Prêt. Levez les mains et signez.',
+      closer: 'Approchez-vous un peu de la caméra.',
+      back: 'Reculez un peu.',
+      signing: 'Je regarde votre signe…',
+      thinking: 'Je cherche le mot…',
+      'too-long': 'Un signe à la fois. Baissez les mains après chaque signe.',
+    },
+    speaking: 'En train de parler',
+    repeat: 'Répéter',
+    undo: 'Annuler',
+    clear: 'Effacer',
+    turnVoiceOn: 'Activer la voix',
+    turnVoiceOff: 'Couper la voix',
+    voiceBlocked: 'Appuyez sur « Répéter » pour l’entendre.',
+    voiceMissing:
+      'Cet appareil n’a pas de voix anglaise qui fonctionne hors ligne : les mots sont affichés, mais pas prononcés.',
+    failed: 'Les signes n’ont pas pu être chargés.',
+    tips: 'Faites un signe, puis baissez les mains. MySign a appris avec des personnes qui signaient d’une main en tenant un téléphone : signer d’une main fonctionne donc le mieux.',
+    known: 'Voir les {count} signes connus',
   },
   camera: {
     title: 'Vérification de la caméra',
@@ -42,6 +69,7 @@ export const fr: Text = {
     offlineUnavailable: 'L’utilisation hors ligne n’existe que dans la version installée',
   },
   privacy: 'L’image de la caméra ne quitte jamais cet appareil et n’est jamais enregistrée.',
+  licences: 'Crédits et licences',
   limits:
     'MySign n’est pas un traducteur complet, ne remplace pas les interprètes et ne doit pas être utilisé en cas d’urgence.',
 }

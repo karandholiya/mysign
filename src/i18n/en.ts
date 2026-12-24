@@ -1,13 +1,40 @@
 export const en = {
-  tagline: 'Your signs, spoken aloud.',
+  tagline: 'Sign it. MySign says it.',
   intro:
-    'Teach MySign your own signs in any sign language. It learns from you, on this device.',
+    'MySign watches your signs through the camera, shows the word in large letters and says it out loud. Everything stays on this device.',
   back: 'Home',
   home: {
-    teach: 'Teach a sign',
     talk: 'Start talking',
-    soon: 'Coming soon',
+    signs: '{count} signs',
+    next: 'Indian and French sign languages are next.',
     checkCamera: 'Check my camera',
+  },
+  languages: {
+    american: 'American Sign Language',
+  },
+  talk: {
+    empty: 'Make a sign. The word appears here.',
+    status: {
+      loading: 'Loading the signs…',
+      waiting: 'Ready. Raise your hands and sign.',
+      closer: 'Come a little closer to the camera.',
+      back: 'Move a little further back.',
+      signing: 'Watching your sign…',
+      thinking: 'Finding the word…',
+      'too-long': 'One sign at a time. Lower your hands after each sign.',
+    },
+    speaking: 'Speaking',
+    repeat: 'Say it again',
+    undo: 'Undo',
+    clear: 'Clear',
+    turnVoiceOn: 'Turn the voice on',
+    turnVoiceOff: 'Turn the voice off',
+    voiceBlocked: 'Press “Say it again” to hear it.',
+    voiceMissing:
+      'This device has no English voice that works offline, so the words are shown but not spoken.',
+    failed: 'The signs could not be loaded.',
+    tips: 'Make one sign, then lower your hands. MySign learned from people who signed with one hand while holding a phone, so one-handed signing works best.',
+    known: 'See the {count} signs it knows',
   },
   camera: {
     title: 'Camera check',
@@ -39,6 +66,7 @@ export const en = {
     offlineUnavailable: 'Offline use is only available in the installed version',
   },
   privacy: 'The camera image never leaves this device and is never saved.',
+  licences: 'Credits and licences',
   limits:
     'MySign is not a full translator, does not replace interpreters, and must not be used for emergencies.',
 }

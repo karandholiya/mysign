@@ -1,8 +1,8 @@
-// Puts the MediaPipe engine and models in public/ so the app serves them itself.
+// Puts the engines and models in public/ so the app serves them itself.
 // Every download is checked against a known SHA-256, so a changed file is refused.
-// Use --test to also fetch the photo used by the browser tests.
+// Use --test to also fetch the photo and the video used by the browser tests.
 import { createHash } from 'node:crypto'
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { appendFile, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -25,6 +25,12 @@ const downloads = [
     to: 'public/mediapipe/models/face_landmarker.task',
     sha256: '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff',
   },
+  {
+    // American signs: MIT licence, by hoyso48. See src/languages/american.ts.
+    url: 'https://huggingface.co/sign/kaggle-asl-signs-1st-place/resolve/main/model.tflite',
+    to: 'public/signs/american.tflite',
+    sha256: 'f55a2bb1ebe6d1e912a98e31c6ef3f995c9ae261f408fe115f2008099d3f0bb7',
+  },
 ]
 
 if (process.argv.includes('--test')) {
@@ -33,17 +39,26 @@ if (process.argv.includes('--test')) {
     to: 'tests/assets/person.jpg',
     sha256: '8a7fe5be8b90d6078b09913ca28f7e5d342f8d3cde856ab4e3327d2970b887f8',
   })
+  downloads.push({
+    // A Deaf signer signing "girl", from the PopSign ASL v1.0 test set by Georgia Tech
+    // (CC BY 4.0). Only this one clip is taken out of the large archive.
+    url: 'https://signdata.cc.gatech.edu/data/popsign_v1_0/game/test/girl.tar',
+    part: { from: 41702912, size: 963963 },
+    to: 'tests/assets/signer.mp4',
+    sha256: '2a30b563c9cdc89af51d43357466310ce9028199ec9b13e8d56d3cee008db20d',
+  })
 }
 
 const hash = (data) => createHash('sha256').update(data).digest('hex')
 
-async function download({ url, to, sha256 }) {
+async function download({ url, part, to, sha256 }) {
   const target = join(root, to)
   const existing = await readFile(target).catch(() => null)
   if (existing && hash(existing) === sha256) return
 
   console.log(`Downloading ${to}`)
-  const response = await fetch(url)
+  const headers = part ? { range: `bytes=${part.from}-${part.from + part.size - 1}` } : {}
+  const response = await fetch(url, { headers })
   if (!response.ok) throw new Error(`${url} answered ${response.status}`)
   const data = Buffer.from(await response.arrayBuffer())
   if (hash(data) !== sha256) throw new Error(`${to}: checksum does not match, file refused`)
@@ -51,12 +66,28 @@ async function download({ url, to, sha256 }) {
   await writeFile(target, data)
 }
 
-const wasmFrom = join(root, 'node_modules/@mediapipe/tasks-vision/wasm')
-const wasmTo = join(root, 'public/mediapipe/wasm')
-await mkdir(wasmTo, { recursive: true })
+/** Copies files out of an installed package. */
+async function copy(from, to, files) {
+  await mkdir(join(root, to), { recursive: true })
+  await Promise.all(
+    Object.entries(files).map(([name, newName]) =>
+      copyFile(join(root, 'node_modules', from, name), join(root, to, newName)),
+    ),
+  )
+}
+
 await Promise.all([
-  ...['vision_wasm_module_internal.js', 'vision_wasm_module_internal.wasm'].map((file) =>
-    copyFile(join(wasmFrom, file), join(wasmTo, file)),
-  ),
+  copy('@mediapipe/tasks-vision/wasm', 'public/mediapipe/wasm', {
+    'vision_wasm_module_internal.js': 'vision_wasm_module_internal.js',
+    'vision_wasm_module_internal.wasm': 'vision_wasm_module_internal.wasm',
+  }),
+  // "compat" is the version that also runs in browsers without the newest processor features.
+  copy('@litertjs/core/wasm', 'public/litert', {
+    'litert_wasm_compat_internal.js': 'litert.js',
+    'litert_wasm_compat_internal.wasm': 'litert.wasm',
+  }),
   ...downloads.map(download),
 ])
+
+// The engine is an old-style script. One extra line lets our worker import it.
+await appendFile(join(root, 'public/litert/litert.js'), '\nexport default ModuleFactory\n')

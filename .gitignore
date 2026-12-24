@@ -2,6 +2,8 @@ node_modules/
 dist/
 # Downloaded by scripts/get-assets.mjs (checksummed)
 public/mediapipe/
+public/litert/
+public/signs/
 tests/assets/
 test-results/
 playwright-report/
