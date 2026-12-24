@@ -9,8 +9,8 @@ import type { SignLanguage } from './types'
  */
 export const american: SignLanguage = {
   id: 'american',
-  model: 'american.tflite',
   speech: 'en-US',
+  limits: { score: 7.6, chance: 0.5 },
   // In the order of the model's scores. Do not sort.
   signs: [
     'TV', 'after', 'airplane', 'all', 'alligator', 'animal', 'another', 'any', 'apple', 'arm',

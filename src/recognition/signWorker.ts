@@ -1,7 +1,7 @@
 import { loadAndCompile, loadLiteRt, Tensor } from '@litertjs/core'
 import { POINTS_PER_IMAGE } from '../core/modelInput'
 import { answerMessages } from '../workers/answer'
-import { setFrameCount } from './setFrameCount'
+import { exposeSummary, setFrameCount } from './modelFile'
 
 export type SignMessage =
   | { type: 'load'; engine: string; model: string }
@@ -34,8 +34,14 @@ async function download(address: string): Promise<Uint8Array> {
   return read().catch(() => read('no-store'))
 }
 
-/** Gives one raw score per sign. */
-async function score(input: Float32Array): Promise<Float32Array> {
+export interface SignAnswer {
+  /** One raw score per American sign. */
+  scores: Float32Array
+  /** What the model noticed about the movement, before comparing it with American signs. */
+  summary: Float32Array
+}
+
+async function score(input: Float32Array): Promise<SignAnswer> {
   if (!model) throw new Error('The sign model is not loaded')
   const images = input.length / POINTS_PER_IMAGE / 3
   setFrameCount(model, images)
@@ -43,11 +49,13 @@ async function score(input: Float32Array): Promise<Float32Array> {
   // The engine does not clean up after itself, so everything is deleted by hand.
   const points = new Tensor(input, [images, POINTS_PER_IMAGE, 3])
   try {
-    const [scores] = await compiled.run([points])
+    const outputs = await compiled.run([points])
+    const [scores, ...parts] = outputs.map((output) => output.toTypedArray().slice() as Float32Array)
+    outputs.forEach((output) => output.delete())
     if (!scores) throw new Error('The sign model gave no answer')
-    const result = scores.toTypedArray().slice() as Float32Array
-    scores.delete()
-    return result
+    const summary = new Float32Array(parts.reduce((sum, part) => sum + part.length, 0))
+    parts.reduce((at, part) => (summary.set(part, at), at + part.length), 0)
+    return { scores, summary }
   } finally {
     points.delete()
     compiled.delete()
@@ -58,7 +66,7 @@ answerMessages<SignMessage>(async (message) => {
   if (message.type === 'score') return score(message.input)
 
   const [file] = await Promise.all([download(message.model), loadEngine(message.engine)])
-  model = file
+  model = exposeSummary(file)
   await score(new Float32Array(30 * POINTS_PER_IMAGE * 3).fill(NaN)) // the first run is slow
   return null
 })

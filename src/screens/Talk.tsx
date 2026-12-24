@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { distanceAdvice } from '../core/distanceAdvice'
+import { judge } from '../core/judge'
+import { lookAlikes } from '../core/lookAlikes'
 import { SignDetector, type Phase } from '../core/signDetector'
 import type { TrackedFrame } from '../core/types'
 import { useText } from '../i18n/LanguageContext'
 import { american } from '../languages/american'
 import type { Sign } from '../languages/types'
-import { loadRecogniser, type Recogniser } from '../recognition/recogniser'
+import { loadRecogniser, type Guess, type Recogniser } from '../recognition/recogniser'
 import { useSpeech } from '../speech/useSpeech'
 import { CameraView, type TrackingInfo } from '../tracking/CameraView'
 
@@ -17,6 +19,8 @@ export function Talk() {
   const speech = useSpeech(language.speech)
   const [voiceOn, setVoiceOn] = useState(true)
   const [phrase, setPhrase] = useState<Sign[]>([])
+  /** The most likely signs, when the app is not sure and has to ask. */
+  const [choices, setChoices] = useState<Guess[]>([])
   /** Null until the camera and the trackers have started. */
   const [phase, setPhase] = useState<Phase | null>(null)
   const [advice, setAdvice] = useState<ReturnType<typeof distanceAdvice>>(null)
@@ -26,6 +30,7 @@ export function Talk() {
 
   const addSign = useCallback(
     (sign: Sign) => {
+      setChoices([])
       setPhrase((words) => [...words, sign])
       if (voiceOn) speech.say(spoken(sign))
     },
@@ -36,8 +41,9 @@ export function Talk() {
     if (!recogniser) return
     setThinking(true)
     try {
-      const [best] = await recogniser.recognise(images)
-      if (best) addSign(best.sign)
+      const verdict = judge(await recogniser.recognise(images), language.limits)
+      if (verdict.sure) addSign(verdict.guess.sign)
+      else setChoices(verdict.choices)
     } catch (error) {
       console.error(error)
     } finally {
@@ -58,6 +64,7 @@ export function Talk() {
   }
   const clear = () => {
     speech.stop()
+    setChoices([])
     setPhrase([])
   }
   const toggleVoice = () => {
@@ -84,8 +91,11 @@ export function Talk() {
         </div>
 
         <section className="board" data-speaking={speech.speaking}>
+          {choices.length > 0 && (
+            <Question choices={choices} onChoose={addSign} onNone={() => setChoices([])} />
+          )}
           <p className="board__phrase" aria-live="polite" data-length={sizeOf(phrase)}>
-            {phrase.length === 0 && <span className="board__empty">{text.talk.empty}</span>}
+            {phrase.length === 0 && choices.length === 0 && <span className="board__empty">{text.talk.empty}</span>}
             {phrase.map((sign, index) => (
               <span key={index} className="board__word" lang="en">
                 {sign.text}{' '}
@@ -143,6 +153,48 @@ export function Talk() {
         </ul>
       </details>
     </main>
+  )
+}
+
+/** Shown when the app is not sure. It speaks only after the person has chosen. */
+function Question({
+  choices,
+  onChoose,
+  onNone,
+}: {
+  choices: Guess[]
+  onChoose: (sign: Sign) => void
+  onNone: () => void
+}) {
+  const text = useText()
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+      const choice = choices[Number(event.key) - 1]
+      if (choice) onChoose(choice.sign)
+      else if (event.key === 'Escape') onNone()
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [choices, onChoose, onNone])
+
+  return (
+    <div className="question" role="group" aria-labelledby="question">
+      <p id="question" className="question__title" role="status">
+        {lookAlikes(choices) ? text.talk.lookAlikes : text.talk.notSure}
+      </p>
+      <div className="question__choices">
+        {choices.map(({ sign }, index) => (
+          <button key={sign.text} className="choice" onClick={() => onChoose(sign)}>
+            <kbd>{index + 1}</kbd> <span lang="en">{sign.text}</span>
+          </button>
+        ))}
+      </div>
+      <button className="link question__none" onClick={onNone}>
+        {text.talk.noneOfThese}
+      </button>
+    </div>
   )
 }
 

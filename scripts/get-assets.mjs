@@ -1,6 +1,6 @@
 // Puts the engines and models in public/ so the app serves them itself.
 // Every download is checked against a known SHA-256, so a changed file is refused.
-// Use --test to also fetch the photo and the video used by the browser tests.
+// Use --test to also fetch the photo and the videos used by the browser tests.
 import { createHash } from 'node:crypto'
 import { appendFile, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -39,14 +39,27 @@ if (process.argv.includes('--test')) {
     to: 'tests/assets/person.jpg',
     sha256: '8a7fe5be8b90d6078b09913ca28f7e5d342f8d3cde856ab4e3327d2970b887f8',
   })
-  downloads.push({
-    // A Deaf signer signing "girl", from the PopSign ASL v1.0 test set by Georgia Tech
-    // (CC BY 4.0). Only this one clip is taken out of the large archive.
-    url: 'https://signdata.cc.gatech.edu/data/popsign_v1_0/game/test/girl.tar',
-    part: { from: 41702912, size: 963963 },
-    to: 'tests/assets/signer.mp4',
-    sha256: '2a30b563c9cdc89af51d43357466310ce9028199ec9b13e8d56d3cee008db20d',
-  })
+  // Two Deaf signers from the PopSign ASL v1.0 test set by Georgia Tech (CC BY 4.0). Only
+  // these two clips are taken out of the large archives. The model finds "touch" hard.
+  const clips = [
+    {
+      sign: 'girl',
+      part: { from: 41702912, size: 963963 },
+      sha256: '2a30b563c9cdc89af51d43357466310ce9028199ec9b13e8d56d3cee008db20d',
+    },
+    {
+      sign: 'touch',
+      part: { from: 11815936, size: 1449723 },
+      sha256: '66c4625151dc556bd32406f0f0bc4b0e0a8f61195c9b9201c0a1787c92decc78',
+    },
+  ]
+  for (const { sign, ...clip } of clips) {
+    downloads.push({
+      url: `https://signdata.cc.gatech.edu/data/popsign_v1_0/game/test/${sign}.tar`,
+      to: `tests/assets/${sign}.mp4`,
+      ...clip,
+    })
+  }
 }
 
 const hash = (data) => createHash('sha256').update(data).digest('hex')

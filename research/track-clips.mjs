@@ -3,7 +3,9 @@
 // Usage: node research/track-clips.mjs <folder with videos or zips> <folder for points> [options]
 //   --gpu 1     windows that use the graphics chip
 //   --cpu 0     extra windows that use only the processor
+//   --shoulders 3.6  cut the video to an area around a signer who stands far away
 //   --reverse   start at the end, to share the work with a second run
+//   --mixed     take the clips from zips in a mixed order too, for a fair sample
 //   --limit 60  stop after this many clips
 //   --expect 44 keep waiting for more zip archives until there are this many
 import { createHash } from 'node:crypto'
@@ -19,6 +21,8 @@ const { values, positionals } = parseArgs({
   options: {
     gpu: { type: 'string', default: '1' },
     cpu: { type: 'string', default: '0' },
+    shoulders: { type: 'string', default: '0' },
+    mixed: { type: 'boolean', default: false },
     reverse: { type: 'boolean', default: false },
     limit: { type: 'string', default: 'Infinity' },
     expect: { type: 'string', default: '0' },
@@ -50,7 +54,6 @@ async function lookForClips() {
   } else if (seenArchives.size === 0) {
     seenArchives.add('folder')
     // A mixed but repeatable order, so that the first part is already a fair sample.
-    const mixed = (name) => createHash('md5').update(name).digest('hex')
     const videos = files.filter(isVideo).sort((a, b) => mixed(a).localeCompare(mixed(b)))
     for (const name of videos) {
       const id = basename(name).replace(/\.\w+$/, '')
@@ -58,8 +61,10 @@ async function lookForClips() {
     }
   }
 }
+const mixed = (name) => createHash('md5').update(name).digest('hex')
 const waitingForMore = () => seenArchives.size < Number(values.expect)
 await lookForClips()
+if (values.mixed) todo.sort((a, b) => mixed(a.id).localeCompare(mixed(b.id)))
 console.log(`${done.size} clips done before, ${todo.length} to do now`)
 
 const server = await createServer({
@@ -91,7 +96,7 @@ async function work(browser, processor) {
     if (await exists(join(to, `${id}.clip`))) continue
     try {
       current = await read()
-      const { data, ...info } = await page.evaluate(() => window.trackClip('/clip'))
+      const { data, ...info } = await page.evaluate((shoulders) => window.trackClip('/clip', shoulders), Number(values.shoulders))
       await writeFile(join(to, `${id}.clip`), Buffer.from(data, 'base64'))
       images += info.images
       finished++

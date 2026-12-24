@@ -6,9 +6,8 @@ source, and everything stays on your device.
 **MySign is not a full translator, does not replace interpreters, and must not be used for
 emergencies.**
 
-> In development. Stages 1 and 2 of 9 are built: camera tracking, and 250 single signs of
-> American Sign Language. It always shows its best guess, even for a movement that is not a sign;
-> a "not sure" mode comes next. Indian and French sign languages are planned.
+> In development. Built so far: camera tracking, 250 single signs of American Sign Language, and a
+> "not sure" mode. Indian Sign Language is being added.
 
 ## Results so far
 
@@ -17,11 +16,21 @@ set (all 250 signs, 8 signers, 24 December 2026):
 
 | | Result |
 |---|---|
-| Right word | 93.2% |
-| Right word in the top 3 | 98.6% |
-| Signs missed or counted twice | 0 of 365 |
+| The model's best guess is right | 93.2% |
+| The right word is in the top 3 | 98.6% |
 | Lowest and highest signer | 80.3% and 100% |
+| Signs missed or counted twice | 0 of 365 |
 | Time to recognise one sign | 37 ms (median, Core Ultra 5 225H) |
+
+The app does not always say its best guess. When it is not sure, it shows three words and waits.
+Checked with limits that were chosen on other people and other signs:
+
+| | Result |
+|---|---|
+| Says the right word by itself | 68.8% |
+| Says a wrong word | 0.0% (0 of 365) |
+| Asks, with the right word among the three | 29.9% |
+| Speaks although the sign is unknown | 5.3% (303 clips of 187 Indian signs) |
 
 These are short videos of one sign each, not a live conversation, so expect lower results in daily
 use. [research/](research/README.md) explains how to repeat the measurement.

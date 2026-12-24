@@ -20,18 +20,19 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   use: {
-    baseURL: 'http://localhost:4174',
+    baseURL: 'http://localhost:4274',
     channel: 'chrome',
     locale: 'en-GB',
     permissions: ['camera'],
   },
   projects: [
     { name: 'photo', testMatch: 'tracking.spec.ts', use: camera('person.mjpeg') },
-    { name: 'signer', testMatch: 'talk.spec.ts', use: camera('signer.mjpeg') },
+    { name: 'clear sign', testMatch: 'talk.spec.ts', use: camera('girl.mjpeg') },
+    { name: 'hard sign', testMatch: 'not-sure.spec.ts', use: camera('touch.mjpeg') },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4174 --strictPort --bypass-lock',
-    url: 'http://localhost:4174',
+    command: 'npm run preview -- --port 4274 --strictPort --bypass-lock',
+    url: 'http://localhost:4274',
     reuseExistingServer: false,
   },
 })

@@ -1,4 +1,11 @@
-import { ALL_FORMATS, BlobSource, Input, VideoSampleSink } from 'mediabunny'
+import {
+  ALL_FORMATS,
+  BlobSource,
+  Input,
+  VideoSampleSink,
+  type InputVideoTrack,
+  type VideoSample,
+} from 'mediabunny'
 import type { TrackedFrame } from '../src/core/types'
 import { loadTracker } from '../src/tracking/tracker'
 import { packClip } from './clipFile'
@@ -11,8 +18,20 @@ let clock = 0
 /** Opened with #cpu, this page leaves the graphics chip to others. */
 const start = () => loadTracker(location.hash === '#cpu' ? ['CPU'] : undefined)
 
-/** Follows a whole video, image by image, with the app's own tracker. */
-async function trackClip(address: string) {
+interface Area {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/**
+ * Follows a whole video, image by image, with the app's own tracker.
+ *
+ * `shoulders` is for people who stand far away: the video is cut to a 4:3 area around the
+ * signer, this many shoulder widths wide, which is what a webcam on a desk would see.
+ */
+async function trackClip(address: string, shoulders = 0) {
   const tracker = await start()
   await forgetLastClip()
 
@@ -20,17 +39,15 @@ async function trackClip(address: string) {
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) })
   const track = await input.getPrimaryVideoTrack()
   if (!track) throw new Error('No video in this file')
-  const scale = Math.min(1, Math.sqrt(PIXELS / (track.displayWidth * track.displayHeight)))
-  const canvas = new OffscreenCanvas(
-    Math.round(track.displayWidth * scale),
-    Math.round(track.displayHeight * scale),
-  )
+  const area = await findSigner(track, shoulders)
+  const scale = Math.min(1, Math.sqrt(PIXELS / (area.width * area.height)))
+  const canvas = new OffscreenCanvas(Math.round(area.width * scale), Math.round(area.height * scale))
   const context = canvas.getContext('2d')!
 
   const begin = clock
   const images: TrackedFrame[] = []
   for await (const sample of new VideoSampleSink(track).samples()) {
-    sample.draw(context, 0, 0, canvas.width, canvas.height)
+    drawArea(sample, context, area)
     clock = Math.max(clock + 1, begin + sample.timestamp * 1000)
     sample.close()
     images.push(await tracker.track(canvas.transferToImageBitmap(), clock))
@@ -47,12 +64,52 @@ async function trackClip(address: string) {
   }
 }
 
+function drawArea(sample: VideoSample, context: OffscreenCanvasRenderingContext2D, area: Area) {
+  const { width, height } = context.canvas
+  const scale = width / area.width
+  context.fillRect(0, 0, width, height)
+  sample.draw(
+    context,
+    -area.x * scale,
+    -area.y * scale,
+    sample.displayWidth * scale,
+    sample.displayHeight * scale,
+  )
+}
+
+async function findSigner(track: InputVideoTrack, shoulders: number): Promise<Area> {
+  const whole = { x: 0, y: 0, width: track.displayWidth, height: track.displayHeight }
+  if (!shoulders) return whole
+  const tracker = await start()
+  const canvas = new OffscreenCanvas(960, Math.round((960 * whole.height) / whole.width))
+  for await (const sample of new VideoSampleSink(track).samples()) {
+    drawArea(sample, canvas.getContext('2d')!, whole)
+    sample.close()
+    const { body } = await tracker.track(canvas.transferToImageBitmap(), (clock += 40))
+    if (!body) continue
+    await forgetLastClip(1)
+    const [nose, left, right] = [body[0]!, body[11]!, body[12]!]
+    const shoulderWidth = Math.hypot(
+      (left.x - right.x) * whole.width,
+      (left.y - right.y) * whole.height,
+    )
+    const width = shoulders * shoulderWidth
+    return {
+      x: ((left.x + right.x) / 2) * whole.width - width / 2,
+      y: nose.y * whole.height - 0.9 * shoulderWidth, // room for hands above the head
+      width,
+      height: width * 0.75,
+    }
+  }
+  throw new Error('No person found')
+}
+
 /** Empty pictures make the trackers let go of the previous person. */
-async function forgetLastClip() {
+async function forgetLastClip(pictures = 3) {
   const tracker = await start()
   const blank = new OffscreenCanvas(480, 640)
   blank.getContext('2d')!.fillRect(0, 0, 480, 640)
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < pictures; i++) {
     clock += 500
     await tracker.track(blank.transferToImageBitmap(), clock)
     blank.getContext('2d')!.fillRect(0, 0, 480, 640)

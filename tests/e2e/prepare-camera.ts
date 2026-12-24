@@ -1,10 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium, type Page } from '@playwright/test'
 
-/** Makes two pretend cameras: a still photo of a person, and a real person signing "girl". */
+/** Makes three pretend cameras: a still photo of a person, and two real people signing. */
 export default async function prepareCameras() {
-  const [photo, video] = await Promise.all(
-    ['tests/assets/person.jpg', 'tests/assets/signer.mp4'].map((path) =>
+  const [photo, girl, touch] = await Promise.all(
+    ['tests/assets/person.jpg', 'tests/assets/girl.mp4', 'tests/assets/touch.mp4'].map((path) =>
       readFile(path).catch(() => {
         throw new Error(`${path} is missing. Run: node scripts/get-assets.mjs --test`)
       }),
@@ -13,7 +13,8 @@ export default async function prepareCameras() {
   const browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage()
   await writeFile('tests/assets/person.mjpeg', await fromPhoto(page, photo!))
-  await writeFile('tests/assets/signer.mjpeg', await fromVideo(page, video!))
+  await writeFile('tests/assets/girl.mjpeg', await fromVideo(page, girl!))
+  await writeFile('tests/assets/touch.mjpeg', await fromVideo(page, touch!))
   await browser.close()
 }
 

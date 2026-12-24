@@ -91,7 +91,7 @@ TrackedFrame ─> SignDetector ─> evenOut ─> toModelInput ─> sign model �
 | `src/core/signDetector.ts` | Finds where a sign starts and ends: hands up, then hands down |
 | `src/core/evenOut.ts` | Turns uneven camera timing into exactly 30 images per second |
 | `src/recognition/signWorker.ts` | Runs the sign model in a background thread |
-| `src/recognition/setFrameCount.ts` | Writes the length of the clip into the model file |
+| `src/recognition/modelFile.ts` | Writes the length of the clip into the model file |
 | `src/speech/voices.ts` | Chooses a voice that works offline |
 | `research/` | Measures the app on real videos, with the app's own code |
 
@@ -140,3 +140,69 @@ people in training, so a new person may get lower results.
 Softmax divides 100% over the 250 known signs, so something always wins, even when you scratch your
 nose. The score compares known signs with each other. It does not say "this is a sign I know".
 That is why stage 3 adds a "not sure" mode.
+
+## Stage 3: "Not sure" mode
+
+### What we built
+
+The model always has a best guess, even for a cough. `judge` decides whether that guess is good
+enough to say aloud. If not, the app shows the three most likely words, and speaks only after you
+choose one with a click or the keys 1, 2, 3. Escape means "none of these".
+
+| File | Job |
+|---|---|
+| `src/core/judge.ts` | Speak, or ask? |
+| `research/sureness.mjs` | Collects how sure the model is on known and unknown signs |
+| `research/limits.mjs` | Chooses the limits and checks them on other people and other signs |
+
+### Why we did it this way
+
+**Two limits, not one.** A low *raw score* means "this looks like none of my signs". A low *chance*
+means "this looks like several of them". A guess must pass both.
+
+**Real unknown movements.** Indian signs are perfect for this test: real signing that the American
+model never learned. Nothing had to be invented.
+
+**A question is better than a wrong word.** When choosing the limits, one wrong word costs as much
+as three right ones.
+
+### What we measured
+
+365 American clips and 303 clips of 187 Indian signs. The limits were chosen on half of the people and signs and
+checked on the other half, then the other way round:
+
+| | Without limits | With limits |
+|---|---|---|
+| Right word spoken | 93.2% | 68.8% |
+| Wrong word spoken | 6.8% | 0.0% |
+| Asks, and the right word is one of the three | – | 29.9% |
+| Unknown sign spoken anyway | 99.7% | 5.3% |
+
+So the app asks more often, but it hardly ever says something you did not sign. The result differs
+a lot per group: one half got 85.2% right words, the other half 48.1%. The app itself uses limits
+chosen on all clips (score 7.6, chance 0.5).
+
+### Your turn: `lookAlikes`
+
+Open `src/core/lookAlikes.ts`. It tells whether the app is in doubt because two signs look alike.
+
+1. Return `null` if there are fewer than two guesses.
+2. Take the chances of the first two. `guesses[0]` may be missing, so check it first.
+3. They look alike when the difference is below 0.15 *and* the sum is at least 0.5.
+4. In `lookAlikes.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+
+When it works, the question changes to "These signs look alike. Which one is it?".
+
+### Interview questions
+
+**1. What is out-of-distribution input, and how do you handle it?**
+Input that is unlike anything in the training data. A classifier must still pick one of its
+classes, so its answer means nothing there. I use the raw score to notice it, and then ask.
+
+**2. Why did you test the limits on other people than you chose them on?**
+Limits fitted to a group always look good on that same group. Other people show what a new user
+will get. In my case it revealed a big difference between the two halves.
+
+**3. Precision or recall: which matters more here?**
+Precision. The app speaks for a person, so a wrong word can embarrass or mislead. A missed word
+only costs a click. That is why I accepted fewer automatic answers for almost no wrong ones.
