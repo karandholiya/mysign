@@ -96,6 +96,20 @@ main { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 24px 
 .board__phrase[data-length='long'] { font-size: clamp(1.9rem, 3.8vw, 2.9rem); }
 .board__word:last-child { color: var(--sun); }
 .board__empty { display: block; max-width: 14em; font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 600; line-height: 1.2; letter-spacing: 0; color: #e9d9ec; }
+.captions { display: grid; gap: 16px; padding: clamp(18px, 2.5vw, 28px); border: 3px solid var(--ink); border-radius: var(--radius); background: var(--card); }
+.captions[data-listening='true'] { border-color: var(--good); box-shadow: 0 0 0 3px var(--good); }
+.captions__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; font-weight: 700; }
+.captions__state { display: inline-flex; align-items: center; gap: 12px; font-size: 1.2rem; }
+.captions__dot { width: 16px; height: 16px; border-radius: 50%; background: var(--good); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(0.6); opacity: 0.5; } }
+.captions__language select { min-height: 48px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; }
+.captions__text { min-height: 7.5rem; max-height: 40vh; overflow-y: auto; font-size: clamp(1.8rem, 4.6vw, 3.25rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.captions__text p:not(:first-child) { margin-top: 0.35em; }
+.captions__text p[data-question='true'] { padding-left: 0.4em; border-left: 0.2em solid var(--sun); }
+.captions__current { color: var(--ink-soft); }
+.captions__empty { max-width: 32em; font-size: clamp(1.15rem, 2.2vw, 1.4rem); font-weight: 500; line-height: 1.4; color: var(--ink-soft); }
+.captions__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
 .question { display: grid; gap: 14px; justify-items: start; }
 .question__title { font-size: 1.5rem; font-weight: 700; line-height: 1.25; color: #fff; }
 .question__choices { display: grid; gap: 10px; width: 100%; }

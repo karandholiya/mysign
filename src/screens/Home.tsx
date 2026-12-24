@@ -13,6 +13,10 @@ export function Home() {
           {text.languages.american} · {text.home.signs.replace('{count}', String(american.signs.length))}
         </small>
       </a>
+      <a className="button button--huge button--plain" href="#/conversation">
+        {text.home.conversation}
+        <small>{text.home.conversationHelp}</small>
+      </a>
       <p className="note">{text.home.next}</p>
       <a className="button button--accent" href="#/camera">
         {text.home.checkCamera}

@@ -6,6 +6,8 @@ export const en = {
   home: {
     talk: 'Start talking',
     signs: '{count} signs',
+    conversation: 'Have a conversation',
+    conversationHelp: 'You sign, and see what the other person says',
     next: 'Indian and French sign languages are next.',
     checkCamera: 'Check my camera',
   },
@@ -38,6 +40,36 @@ export const en = {
     failed: 'The signs could not be loaded.',
     tips: 'Make one sign, then lower your hands. MySign learned from people who signed with one hand while holding a phone, so one-handed signing works best.',
     known: 'See the {count} signs it knows',
+  },
+  conversation: {
+    title: 'Conversation',
+    theySay: 'What the other person says',
+    theySpeak: 'They speak',
+    states: {
+      checking: 'One moment…',
+      unavailable: 'Captions are not available here',
+      'not-installed': 'Captions are not installed yet',
+      installing: 'Installing the language…',
+      ready: 'Captions are off',
+      listening: 'Listening',
+    },
+    waiting: 'Waiting until MySign has finished speaking',
+    empty: 'Their words appear here, in large letters.',
+    unavailable:
+      'This browser cannot turn speech into text on this device. Try a recent version of Chrome on a computer.',
+    needsPack:
+      'Your browser needs to download this language once. After that, captions work offline and the sound never leaves this device.',
+    install: 'Install this language',
+    start: 'Start listening',
+    stop: 'Stop listening',
+    problems: {
+      'microphone-blocked':
+        'The microphone is blocked. Allow it with the icon in the address bar, then try again.',
+      'no-microphone': 'No microphone was found. Connect one, then try again.',
+      'not-installed': 'The language could not be installed. Check the internet and try again.',
+      stopped: 'Listening stopped. Try again.',
+    },
+    privacy: 'Speech is turned into text on this device. Nothing is recorded or saved.',
   },
   camera: {
     title: 'Camera check',

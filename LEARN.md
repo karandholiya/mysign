@@ -206,3 +206,67 @@ will get. In my case it revealed a big difference between the two halves.
 **3. Precision or recall: which matters more here?**
 Precision. The app speaks for a person, so a wrong word can embarrass or mislead. A missed word
 only costs a click. That is why I accepted fewer automatic answers for almost no wrong ones.
+
+## Stage 6: Conversation
+
+(Stages 4 and 5, Indian and French signs, were still being prepared when this was built.)
+
+### What we built
+
+The Conversation screen works in both directions. You sign, and MySign speaks. The other person
+speaks, and their words appear in large letters.
+
+| File | Job |
+|---|---|
+| `src/captions/speechRecognition.ts` | Finds speech recognition that runs on this device |
+| `src/captions/useCaptions.ts` | Installs, starts, pauses and restarts it |
+| `src/core/captionLog.ts` | Turns its results into lines of text |
+| `src/signer/Signer.tsx` | Camera and words, shared with the Talk screen |
+
+### Why we did it this way
+
+**The browser's own speech recognition.** Recent versions of Chrome can turn speech into text on
+the device. It is free, needs no model from us, and speaks many languages. The browser downloads
+the language once, after you press a button.
+
+**Never by accident online.** Older browsers have the same feature, but send the sound to a
+server. They would silently ignore our wish to stay local. So we first check that the browser
+*knows* the `processLocally` setting. If not, captions are switched off.
+
+**It must not hear itself.** While MySign speaks, listening pauses. Otherwise its own voice would
+appear as if the other person had said it.
+
+**A bug that a test found.** The screen went blank at the second caption. In React, whatever an
+effect returns is called as a clean-up function. Our effect returned the result of
+`scrollIntoView`, and in recent Chrome that is a promise, not a function.
+
+### What is not tested
+
+The tests use a pretend speech recognition, because a test has nobody who speaks. How well the
+real one understands people must be tried by hand.
+
+### Your turn: `isQuestion`
+
+Open `src/core/isQuestion.ts`. It marks questions, so the reader knows an answer is expected.
+
+1. Clean the line first: `trim()` removes spaces, `toLowerCase()` removes capital letters.
+2. `endsWith('?')` answers the first rule.
+3. For the second rule, split the line into words and look at the first one. A list has a method
+   called `includes`.
+4. Watch out for "however," and for a comma after a word.
+5. In `isQuestion.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+
+### Interview questions
+
+**1. What is feature detection, and why not check the browser's name?**
+You ask whether a feature exists instead of guessing from the browser. Names change and lie. Here
+it also protects privacy: only browsers that know `processLocally` can keep the sound local.
+
+**2. How do you test something that needs a person speaking?**
+I replace the browser's class with a pretend one that the test controls. That checks my logic:
+installing, pausing, restarting, showing text. It does not check the quality of the recognition,
+and I say so.
+
+**3. Why split the caption logic from the React hook?**
+`addResults` is a pure function: the same input gives the same output, without a browser. It can be
+tested in a millisecond. The hook only deals with starting, stopping and errors.

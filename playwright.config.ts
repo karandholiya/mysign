@@ -27,7 +27,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'photo', testMatch: 'tracking.spec.ts', use: camera('person.mjpeg') },
-    { name: 'clear sign', testMatch: 'talk.spec.ts', use: camera('girl.mjpeg') },
+    { name: 'clear sign', testMatch: ['talk.spec.ts', 'conversation.spec.ts'], use: camera('girl.mjpeg') },
     { name: 'hard sign', testMatch: 'not-sure.spec.ts', use: camera('touch.mjpeg') },
   ],
   webServer: {

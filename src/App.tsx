@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLanguage } from './i18n/LanguageContext'
 import { CameraCheck } from './screens/CameraCheck'
+import { Conversation } from './screens/Conversation'
 import { Home } from './screens/Home'
 import { Talk } from './screens/Talk'
 
 const SCREENS: Record<string, () => ReactNode> = {
   '/talk': Talk,
+  '/conversation': Conversation,
   '/camera': CameraCheck,
 }
 

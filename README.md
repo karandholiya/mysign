@@ -6,8 +6,8 @@ source, and everything stays on your device.
 **MySign is not a full translator, does not replace interpreters, and must not be used for
 emergencies.**
 
-> In development. Built so far: camera tracking, 250 single signs of American Sign Language, and a
-> "not sure" mode. Indian Sign Language is being added.
+> In development. Built so far: camera tracking, 250 single signs of American Sign Language, a
+> "not sure" mode, and captions for the other person. Indian Sign Language is being added.
 
 ## Results so far
 
@@ -42,6 +42,7 @@ use. [research/](research/README.md) explains how to repeat the measurement.
   may be recognised less well.
 - We do not know whether the model was trained on some of the people in our test clips. A new
   person may get lower results.
+- Captions need a recent Chrome on a computer. The browser downloads the language once.
 - Words are only spoken when the device has an English voice that works offline.
 
 ## Run it

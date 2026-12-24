@@ -8,6 +8,8 @@ export const fr: Text = {
   home: {
     talk: 'Commencer à parler',
     signs: '{count} signes',
+    conversation: 'Avoir une conversation',
+    conversationHelp: 'Vous signez, et vous lisez ce que dit l’autre personne',
     next: 'Les langues des signes indienne et française arrivent ensuite.',
     checkCamera: 'Vérifier ma caméra',
   },
@@ -40,6 +42,36 @@ export const fr: Text = {
     failed: 'Les signes n’ont pas pu être chargés.',
     tips: 'Faites un signe, puis baissez les mains. MySign a appris avec des personnes qui signaient d’une main en tenant un téléphone : signer d’une main fonctionne donc le mieux.',
     known: 'Voir les {count} signes connus',
+  },
+  conversation: {
+    title: 'Conversation',
+    theySay: 'Ce que dit l’autre personne',
+    theySpeak: 'Elle parle',
+    states: {
+      checking: 'Un instant…',
+      unavailable: 'Les sous-titres ne sont pas disponibles ici',
+      'not-installed': 'Les sous-titres ne sont pas encore installés',
+      installing: 'Installation de la langue…',
+      ready: 'Les sous-titres sont désactivés',
+      listening: 'J’écoute',
+    },
+    waiting: 'J’attends que MySign ait fini de parler',
+    empty: 'Ses paroles s’affichent ici, en grandes lettres.',
+    unavailable:
+      'Ce navigateur ne peut pas transformer la parole en texte sur cet appareil. Essayez une version récente de Chrome sur ordinateur.',
+    needsPack:
+      'Votre navigateur doit télécharger cette langue une fois. Ensuite, les sous-titres fonctionnent hors ligne et le son ne quitte jamais cet appareil.',
+    install: 'Installer cette langue',
+    start: 'Commencer à écouter',
+    stop: 'Arrêter d’écouter',
+    problems: {
+      'microphone-blocked':
+        'Le micro est bloqué. Autorisez-le avec l’icône de la barre d’adresse, puis réessayez.',
+      'no-microphone': 'Aucun micro trouvé. Branchez-en un, puis réessayez.',
+      'not-installed': 'La langue n’a pas pu être installée. Vérifiez Internet et réessayez.',
+      stopped: 'L’écoute s’est arrêtée. Réessayez.',
+    },
+    privacy: 'La parole est transformée en texte sur cet appareil. Rien n’est enregistré.',
   },
   camera: {
     title: 'Vérification de la caméra',
