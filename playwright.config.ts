@@ -9,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://localhost:4174',
     channel: 'chrome',
     locale: 'en-GB',
     permissions: ['camera'],
@@ -22,8 +22,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: 'npm run preview -- --port 4174 --strictPort --bypass-lock',
+    url: 'http://localhost:4174',
     reuseExistingServer: false,
   },
 })
