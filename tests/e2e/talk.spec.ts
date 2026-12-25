@@ -104,3 +104,37 @@ test('still recognises signs after the server is gone', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Indian Sign Language' })).toBeVisible()
 })
+
+test('says when the device is too slow', async ({ page }) => {
+  // Every picture now takes 0.3 seconds longer.
+  await page.addInitScript(() => {
+    const original = window.createImageBitmap.bind(window) as (...input: unknown[]) => Promise<ImageBitmap>
+    window.createImageBitmap = async (...input: unknown[]) => {
+      await new Promise((done) => setTimeout(done, 300))
+      return original(...input)
+    }
+  })
+  await page.goto('/#/talk')
+  await expect(page.getByText('Your device can’t keep up.')).toBeVisible({ timeout: 45_000 })
+})
+
+/** Shows the trackers a changed picture: smaller, or moved. x and y are shares of the picture. */
+async function changeCamera(page: Page, change: { size: number; x: number; y: number }) {
+  await page.addInitScript(({ size, x, y }) => {
+    const original = window.createImageBitmap.bind(window)
+    window.createImageBitmap = (async (picture: HTMLVideoElement) => {
+      const { videoWidth: width, videoHeight: height } = picture
+      const canvas = new OffscreenCanvas(width, height)
+      const context = canvas.getContext('2d')!
+      context.fillRect(0, 0, width, height)
+      context.drawImage(picture, x * width, y * height, size * width, size * height)
+      return original(canvas)
+    }) as typeof window.createImageBitmap
+  }, change)
+}
+
+test('asks a signer who is far away to come closer', async ({ page }) => {
+  await changeCamera(page, { size: 0.4, x: 0.3, y: 0.5 })
+  await page.goto('/#/talk')
+  await expect(page.getByText('Come a little closer to the camera.')).toBeVisible({ timeout: 45_000 })
+})

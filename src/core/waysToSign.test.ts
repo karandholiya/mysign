@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { waysToSign } from './waysToSign'
 
-// Remove `.skip` once you have written waysToSign.
-describe.skip('waysToSign', () => {
+describe('waysToSign', () => {
   it('counts the signs of every word', () => {
     expect(waysToSign([0, 1, 1])).toEqual([1, 2])
   })

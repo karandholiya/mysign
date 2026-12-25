@@ -60,6 +60,12 @@ export function Languages() {
   )
 }
 
+/** For every sign: the word that it is easily mixed up with. */
+function twinsOf({ signs, layer, twins }: SignLanguage): (string | undefined)[] {
+  if (!layer) return signs.map(({ text }) => twins?.[text])
+  return lookAlikeSigns(layer).map((twin) => (twin === null ? undefined : signs[twin]!.text))
+}
+
 const isPack = (language: SignLanguage): language is PackLanguage => language.layer !== null
 
 function AddPack() {
@@ -105,7 +111,7 @@ function SignList({ language }: { language: SignLanguage }) {
   const { text, language: shown } = useLanguage()
   const [typed, setTyped] = useState('')
   const words = useMemo(() => language.signs.map((sign) => sign.text), [language])
-  const twins = useMemo(() => (language.layer ? lookAlikeSigns(language.layer) : []), [language])
+  const twins = useMemo(() => twinsOf(language), [language])
   const ways = useMemo(() => language.layer && waysToSign(language.layer.belongsTo), [language])
   const found = search(words, typed, language.speech)
 
@@ -121,6 +127,7 @@ function SignList({ language }: { language: SignLanguage }) {
           ? text.languages.noneFound
           : text.home.signs.replace('{count}', String(found.length))}
       </p>
+      {twins.some(Boolean) && <p className="note">{text.languages.looksLikeHelp}</p>}
       <ul lang={language.speech}>
         {found.map((word) => {
           const index = words.indexOf(word)
@@ -132,9 +139,9 @@ function SignList({ language }: { language: SignLanguage }) {
               {count > 1 && (
                 <small lang={shown}>{text.languages.ways.replace('{count}', String(count))}</small>
               )}
-              {typeof twin === 'number' && (
+              {twin && (
                 <small lang={shown}>
-                  {text.languages.looksLike} <span lang={language.speech}>{words[twin]}</span>
+                  {text.languages.looksLike} <span lang={language.speech}>{twin}</span>
                 </small>
               )}
             </li>

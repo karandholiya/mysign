@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { similarity } from './similarity'
 
-// Remove `.skip` once you have written similarity.
-describe.skip('similarity', () => {
+describe('similarity', () => {
   it('is 1 for the same direction, whatever the length', () => {
     expect(similarity([1, 2, 3], [2, 4, 6])).toBeCloseTo(1)
   })

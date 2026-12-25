@@ -1,20 +1,13 @@
 /**
- * YOUR TURN (stage 4 exercise, explained in LEARN.md).
- *
- * Tell how much two lists of numbers point in the same direction. This is called "cosine
- * similarity". The Languages screen uses it to warn that two signs are easy to mix up.
- *
- * - multiply the numbers at the same place, and add up the results
- * - divide that by the length of `a` and by the length of `b`. The length of a list is the
- *   square root of the sum of its squares
- * - the answer is 1 for the same direction, 0 for nothing in common, -1 for the opposite
- * - if one list has only zeros, its length is 0 and you cannot divide: return 0
- *
- * To check your work: in similarity.test.ts change `describe.skip` to `describe`,
- * then run `npm test`.
- *
- * It returns null until you write it, and the Languages screen shows no warnings.
+ * How much two lists of numbers point in the same direction: 1 is the same direction, 0 is nothing
+ * in common, -1 is the opposite. This is called "cosine similarity".
  */
-export function similarity(_a: ArrayLike<number>, _b: ArrayLike<number>): number | null {
-  return null
+export function similarity(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  let [both, first, second] = [0, 0, 0]
+  for (let i = 0; i < a.length; i++) {
+    both += a[i]! * b[i]!
+    first += a[i]! ** 2
+    second += b[i]! ** 2
+  }
+  return first > 0 && second > 0 ? both / Math.sqrt(first * second) : 0
 }

@@ -30,6 +30,7 @@ export const en = {
     search: 'Search',
     noneFound: 'No sign found. Try another word.',
     looksLike: 'looks like',
+    looksLikeHelp: 'Signs with “looks like” are easy to mix up. Sign them clearly, and check the word.',
     ways: '{count} ways to sign it',
     tested: 'In tests: first guess right {right}, right word in the top 3 {top3}.',
   },
@@ -40,6 +41,8 @@ export const en = {
       waiting: 'Ready. Raise your hands and sign.',
       closer: 'Come a little closer to the camera.',
       back: 'Move a little further back.',
+      slow: 'Your device can’t keep up. Close other apps, or signs get lost.',
+      outside: 'Your hand left the picture. Move back a little.',
       signing: 'Watching your sign…',
       thinking: 'Finding the word…',
       'too-long': 'One sign at a time. Lower your hands after each sign.',
@@ -121,7 +124,9 @@ export const en = {
       spokeForNothing: 'Spoke, although it was not a sign',
     },
     of: 'of',
-    small: 'This is a small test with one person. Test more signs before you trust the percentages.',
+    range: 'probably {from} to {to}',
+    small:
+      'This is a small test with one person. That is why the real result can lie anywhere in the range below each number. More signs make the range smaller.',
     save: 'Save the results as a file',
   },
   camera: {

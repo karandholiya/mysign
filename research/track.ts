@@ -17,7 +17,7 @@ const PIXELS = 640 * 480
 let clock = 0
 
 /** Opened with #cpu, this page leaves the graphics chip to others. */
-const start = () => loadTracker(location.hash === '#cpu' ? ['CPU'] : undefined)
+const start = () => loadTracker(location.hash !== '#cpu')
 
 interface Area {
   x: number

@@ -21,7 +21,7 @@ export function CameraCheck() {
 
   const handState = (hand: Point[] | null | undefined): PartState => {
     if (!hand) return 'notSeen'
-    return isHandInFrame(hand) === false ? 'leaving' : 'seen'
+    return isHandInFrame(hand) ? 'seen' : 'leaving'
   }
   const frame = info?.frame
 

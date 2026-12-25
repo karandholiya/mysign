@@ -68,7 +68,7 @@ export function Conversation() {
 
         <div ref={box} className="captions__text" lang={spoken} aria-live="polite">
           {captions.lines.map((line, index) => (
-            <p key={index} data-question={isQuestion(line) === true}>
+            <p key={index} data-question={isQuestion(line)}>
               {line}
             </p>
           ))}

@@ -15,6 +15,16 @@ export const american: SignLanguage = {
   layer: null,
   speech: 'en-US',
   limits: { score: 7.8, chance: 0.5 },
+  // Found in the last layer of the model, with research/look_alikes.py.
+  twins: {
+    awake: 'wake', wake: 'awake', pencil: 'pen', pen: 'pencil', lips: 'mouth', mouth: 'lips',
+    stay: 'that', that: 'stay', sleepy: 'sleep', sleep: 'sleepy', nap: 'sleep', goose: 'duck',
+    duck: 'goose', gift: 'give', give: 'gift', dry: 'dryer', dryer: 'dry', listen: 'hear',
+    hear: 'listen', ear: 'hear', cat: 'kitty', kitty: 'cat', animal: 'have', have: 'animal',
+    cut: 'scissors', scissors: 'cut', yes: 'can', can: 'yes', 'my / mine': 'please',
+    please: 'my / mine', chin: 'say', say: 'chin', tooth: 'glass window', 'glass window': 'tooth',
+    bedroom: 'bed', bed: 'bedroom',
+  },
   // In the order of the model's scores. Do not sort.
   signs: [
     'TV', 'after', 'airplane', 'all', 'alligator', 'animal', 'another', 'any', 'apple', 'arm',

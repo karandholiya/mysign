@@ -2,36 +2,42 @@ import { describe, expect, it } from 'vitest'
 import { distanceAdvice } from './distanceAdvice'
 import type { BodyPoint } from './types'
 
-/** A body whose shoulders are this wide, as a share of the picture. */
-function bodyWithShoulders(width: number): BodyPoint[] {
-  const body = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 1 }))
+const WEBCAM = 4 / 3
+const PHONE = 9 / 16
+
+/** A body whose shoulders are this wide, as a share of the picture's width. */
+function withShoulders(width: number, aspect = WEBCAM) {
+  const body: BodyPoint[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 1 }))
   body[11]!.x = 0.5 + width / 2
   body[12]!.x = 0.5 - width / 2
-  return body
+  return { body, aspect }
 }
 
-// Remove `.skip` once you have written distanceAdvice.
-describe.skip('distanceAdvice', () => {
+describe('distanceAdvice', () => {
   it('is happy with a normal distance', () => {
-    expect(distanceAdvice(bodyWithShoulders(0.3))).toBe('good')
+    expect(distanceAdvice(withShoulders(0.3))).toBe('good')
   })
 
   it('asks a small person in the picture to come closer', () => {
-    expect(distanceAdvice(bodyWithShoulders(0.08))).toBe('closer')
+    expect(distanceAdvice(withShoulders(0.14))).toBe('closer')
   })
 
   it('asks a very large person in the picture to move back', () => {
-    expect(distanceAdvice(bodyWithShoulders(0.7))).toBe('back')
+    expect(distanceAdvice(withShoulders(0.45))).toBe('back')
+  })
+
+  it('does not send away somebody who holds a phone upright, because that works well', () => {
+    expect(distanceAdvice(withShoulders(0.7, PHONE))).toBe('good')
   })
 
   it('works when the shoulders are the other way round', () => {
-    const body = bodyWithShoulders(0.3)
+    const { body, aspect } = withShoulders(0.3)
     ;[body[11], body[12]] = [body[12]!, body[11]!]
-    expect(distanceAdvice(body)).toBe('good')
+    expect(distanceAdvice({ body, aspect })).toBe('good')
   })
 
   it('says nothing when it sees nobody', () => {
-    expect(distanceAdvice(null)).toBeNull()
-    expect(distanceAdvice([])).toBeNull()
+    expect(distanceAdvice({ body: null, aspect: WEBCAM })).toBeNull()
+    expect(distanceAdvice({ body: [], aspect: WEBCAM })).toBeNull()
   })
 })

@@ -2,6 +2,9 @@
 
 What we built, why, and how to explain it in an interview. One section per stage.
 
+Every stage has a small exercise in `exercises/`. They are optional: the app has its own finished version in
+`src/core/`. Try yours first, then compare.
+
 ## Stage 1: Tracking
 
 ### What we built
@@ -47,15 +50,15 @@ A test shuts the server down, reloads, and checks that tracking still works.
 
 ### Your turn: `isHandInFrame`
 
-Open `src/core/isHandInFrame.ts`. The camera check uses it to warn when a hand leaves the frame.
+Open `exercises/isHandInFrame.ts`. The camera check uses it to warn when a hand leaves the frame.
 
 1. Look at one point first. It is inside if `x` is at least `margin` and at most `1 - margin`.
    The same goes for `y`.
 2. The hand is inside only if *every* point is. Arrays have a method called `every`.
 3. Rename `_hand` and `_margin` to `hand` and `margin`. The `_` only means "not used yet".
-4. In `isHandInFrame.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+4. Run `npm run exercise isHandInFrame` to check your work.
 
-When it works, the camera screen shows "Leaving the frame" as your hand reaches the edge.
+In the app, the camera screen shows "Leaving the frame" as your hand reaches the edge.
 
 ### Interview questions
 
@@ -118,12 +121,12 @@ a simple limit on the score will not catch every mistake.
 
 ### Your turn: `distanceAdvice`
 
-Open `src/core/distanceAdvice.ts`. It tells the signer to move closer or further back.
+Open `exercises/distanceAdvice.ts`. It tells the signer to move closer or further back.
 
 1. Return `null` if there is no body, or if `body[11]` or `body[12]` is missing.
 2. The width is the distance between their `x` values. `Math.abs` makes it positive.
 3. Compare the width with 0.12 and 0.6.
-4. In `distanceAdvice.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+4. Run `npm run exercise distanceAdvice` to check your work.
 
 ### Interview questions
 
@@ -184,14 +187,14 @@ chosen on all clips (score 7.6, chance 0.5).
 
 ### Your turn: `lookAlikes`
 
-Open `src/core/lookAlikes.ts`. It tells whether the app is in doubt because two signs look alike.
+Open `exercises/lookAlikes.ts`. It tells whether the app is in doubt because two signs look alike.
 
 1. Return `null` if there are fewer than two guesses.
 2. Take the chances of the first two. `guesses[0]` may be missing, so check it first.
 3. They look alike when the difference is below 0.15 *and* the sum is at least 0.5.
-4. In `lookAlikes.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+4. Run `npm run exercise lookAlikes` to check your work.
 
-When it works, the question changes to "These signs look alike. Which one is it?".
+In the app, the question changes to "These signs look alike. Which one is it?".
 
 ### Interview questions
 
@@ -276,15 +279,15 @@ For the last row we hid a quarter of the signs from the layer and then showed th
 
 ### Your turn: `similarity`
 
-Open `src/core/similarity.ts`. The Languages screen uses it to warn about signs that look alike.
+Open `exercises/similarity.ts`. The Languages screen uses it to warn about signs that look alike.
 
 1. Go through both lists at once with a `for` loop. Keep three sums: `a` times `b`, `a` times `a`,
    and `b` times `b`.
 2. If the second or third sum is 0, return 0.
 3. Otherwise return the first sum divided by `Math.sqrt` of the second and of the third.
-4. In `similarity.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+4. Run `npm run exercise similarity` to check your work.
 
-When it works, choose Indian Sign Language on the Languages screen. Some signs now show which other
+To see it in the app, choose Indian Sign Language on the Languages screen. Some signs show which other
 sign they look like.
 
 ### Interview questions
@@ -354,12 +357,12 @@ The raising and lowering of the hands was calculated, not filmed. So these numbe
 
 ### Your turn: `waysToSign`
 
-Open `src/core/waysToSign.ts`. The Languages screen uses it to show "2 ways to sign it".
+Open `exercises/waysToSign.ts`. The Languages screen uses it to show "2 ways to sign it".
 
 1. Make an empty list: `const ways: number[] = []`.
 2. Go through `belongsTo` with a `for (const word of ...)` loop.
 3. Add 1 to `ways[word]`. The first time it is still empty, so use `(ways[word] ?? 0) + 1`.
-4. Return `ways`. In `waysToSign.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+4. Return `ways`. Run `npm run exercise waysToSign` to check your work.
 
 ### Interview questions
 
@@ -414,14 +417,14 @@ real one understands people must be tried by hand.
 
 ### Your turn: `isQuestion`
 
-Open `src/core/isQuestion.ts`. It marks questions, so the reader knows an answer is expected.
+Open `exercises/isQuestion.ts`. It marks questions, so the reader knows an answer is expected.
 
 1. Clean the line first: `trim()` removes spaces, `toLowerCase()` removes capital letters.
 2. `endsWith('?')` answers the first rule.
 3. For the second rule, split the line into words and look at the first one. A list has a method
    called `includes`.
 4. Watch out for "however," and for a comma after a word.
-5. In `isQuestion.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+5. Run `npm run exercise isQuestion` to check your work.
 
 ### Interview questions
 
@@ -466,13 +469,13 @@ number and every text before we use it. A pack contains data only, never code.
 
 ### Your turn: `simplify`
 
-Open `src/core/simplify.ts`. The search uses it, so that "ete" finds "Été".
+Open `exercises/simplify.ts`. The search uses it, so that "ete" finds "Été".
 
 1. `toLowerCase()` makes the letters small.
 2. `normalize('NFD')` splits "é" into "e" and a loose accent. Remove the loose accents with
    `replace(/\p{Diacritic}/gu, '')`.
 3. `trim()` removes the spaces around the text. `replace(/\s+/g, ' ')` turns many spaces into one.
-4. In `simplify.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+4. Run `npm run exercise simplify` to check your work.
 
 ### Interview questions
 
@@ -514,17 +517,15 @@ same `judge`. A test with its own copy could pass while the real screen fails.
 
 ### Your turn: `marginOfError`
 
-Open `src/core/marginOfError.ts`. It shows how much a small test can be off.
+Open `exercises/marginOfError.ts`. It shows how much a small test can be off.
 
 1. If `total` is 0, return `null`.
 2. `p` is `count / total`.
 3. Return `1.96 * Math.sqrt((p * (1 - p)) / total)`.
-4. In `marginOfError.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+4. Run `npm run exercise marginOfError` to check your work.
 
-When it works, the Test page shows, for example, "7 of 10 (70% ± 28%)".
-
-One warning: with very few attempts, or with 0% or 100%, this formula is too optimistic. It says
-"± 0%" for 10 of 10. Look up the "Wilson interval" to see how statisticians solve that.
+The app itself uses a better formula, the "Wilson interval" (`src/core/likelyRange.ts`). For 10 of 10, the simple
+one would say "± 0%", as if we were certain.
 
 ### Interview questions
 
@@ -593,6 +594,8 @@ for the person opposite you. The words can be turned around when the phone lies 
 | `src/core/movement.ts` | Describes places and shapes of both hands with 384 numbers |
 | `src/core/mirror.ts` | Turns a sign around, as if the other hand had made it |
 | `src/core/assignHands.ts` | Now leaves out faces that were taken for hands |
+| `src/core/distanceAdvice.ts`, `leftThePicture.ts` | Notice when you are too far away, too close, or partly outside |
+| `src/tracking/hands.ts` | Starts the hands on the main processor and moves them to the graphics chip |
 | `src/signer/LargePhrase.tsx` | The full-screen words |
 
 ### Why we did it this way
@@ -605,7 +608,8 @@ so it does not matter where you stand.
 **Turning instead of learning twice.** First we showed the layer every sign twice, the second time mirrored.
 With places of the hands that made it worse: the right hand was sometimes left, and the layer had to
 allow for both. Now the app turns a sign around when the left hand does most of the work. In the test, clips
-where the left hand did more got 86.7%, the others 88.1%.
+where the left hand did more got 86.8%, the others 88.2%. But only 20 clips were clearly left-handed. That is too few to
+promise that it works as well for left-handed signers.
 
 **A face is not a hand.** One browser test failed only sometimes. I did not just run it again, but wrote down
 what the tracker saw in every image. It had taken the man's face for a hand! That "hand" never went down, so the app
@@ -615,6 +619,23 @@ repetition of the sign, and the right word was among the three each time.
 
 In the 365 American videos the false hand appeared 313 times. 79% of them came from only two of the eight signers,
 both men with a beard. The average had hidden that.
+
+**0.0% was too good to be true.** In stage 3, the test found no wrong American word at all. I repeated it with 700
+unknown signs instead of 303, and now it says a wrong word in 1.1%. When something did not happen in 365 clips, it can
+still happen in the next 365. The limits for American signs changed a little too (score 7.8, chance 0.5).
+
+**Say it when the device is too slow.** Below 7 images per second, whole signs get lost. Before, the app was simply
+silent, and you could not know why. In our test, 93.4% of the American signs were right with 30 images per second,
+92.6% with 15, 90.4% with 10 and 88.5% with 7.5.
+
+**Never wait forever.** In 2 of 24 test starts with several browsers at once, the hand model on the graphics chip
+never answered, without an error. We do not know why. Now the hands start on the main processor and move over when the
+graphics chip is ready. If the chip stops later, they move back. In four runs the app was ready after 2.5 to 4.6 seconds,
+while the graphics chip needed 6.7 to 9.3.
+
+**Distance matters more than we thought.** We showed the app 60 Indian clips at other sizes. With the shoulders on
+0.26 of the picture's width, 88% were right. At 0.14 it was 32%, and very close, at 0.45, it was 68%. So the app asks
+you to come closer or to move back. Our first limits were guesses, and they were wrong.
 
 **One mistake should cost one click.** Even a good model is wrong sometimes. Before, you had to undo and sign
 again. Now the right word is usually one tap away.

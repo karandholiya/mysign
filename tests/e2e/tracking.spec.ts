@@ -92,3 +92,38 @@ test('works in French and by keyboard', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Vérification de la caméra' })).toBeVisible()
 })
+
+/** Loses some of the messages to the graphics chip, as if it had stopped without an error. */
+async function stopGraphics(page: Page, after: 'at the start' | 'later') {
+  await page.addInitScript((after) => {
+    const send = Worker.prototype.postMessage
+    const graphics = new WeakSet<Worker>()
+    let images = 0
+    Worker.prototype.postMessage = function (this: Worker, data: any, ...rest: any[]) {
+      if (data?.message?.processor === 'GPU') {
+        graphics.add(this)
+        if (after === 'at the start') return
+      }
+      if (graphics.has(this) && data?.message?.type === 'detect' && ++images > 20) return
+      return (send as Function).call(this, data, ...rest)
+    }
+  }, after)
+}
+
+test('works when the graphics chip never gets ready', async ({ page }) => {
+  await stopGraphics(page, 'at the start')
+  await page.goto('/#/camera')
+  await expectTracking(page)
+  await expect(page.getByTestId('speed')).toContainText('CPU')
+})
+
+test('moves to the graphics chip, and back when it stops', async ({ page }) => {
+  await stopGraphics(page, 'later')
+  const warnings: string[] = []
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()))
+  await page.goto('/#/camera')
+  await expect(page.getByTestId('speed')).toContainText('GPU', { timeout: 60_000 })
+  await expect(page.getByTestId('speed')).toContainText('CPU', { timeout: 60_000 })
+  await expectTracking(page)
+  expect(warnings.join()).toContain('The main processor takes over')
+})

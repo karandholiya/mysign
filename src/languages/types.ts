@@ -24,4 +24,6 @@ export interface SignLanguage {
   credit: string
   /** Turns the model's summary of a movement into scores. American has none: the model itself is American. */
   layer: Layer | null
+  /** Signs that are easily mixed up, and the sign that they look like. With a layer, the app finds them itself. */
+  twins?: Record<string, string>
 }

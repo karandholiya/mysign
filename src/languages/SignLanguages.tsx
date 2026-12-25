@@ -52,7 +52,8 @@ export function SignLanguagesProvider({ children }: { children: ReactNode }) {
       const saved = await whatWorks(files.map(async (file) => readPack(file)))
       if (!current) return
       setIncluded([american, ...packs])
-      setAdded(saved)
+      // A language that was added from a file may come with the app later. Show it only once.
+      setAdded(saved.filter(({ id }) => !packs.some((pack) => pack.id === id)))
       setReady(true)
     }
     void load()

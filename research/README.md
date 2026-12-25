@@ -54,6 +54,7 @@ The words in `french.json` are the labels of the dataset with proper spelling. N
 | `slower.mjs` | American signs on devices that see fewer images per second |
 | `sureness.mjs`, `limits.mjs` | When the app should ask instead of speak |
 | `make_pack.py`, `make_lsfb_pack.py` | A language pack: accuracy, limits, unknown signs |
+| `look_alikes.py` | Which American signs look alike to the model (also needs `ai-edge-litert`) |
 | `nearest.py` | Time warping with the nearest example, to compare with |
 
 ## What makes the test fair

@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { isHandInFrame } from './isHandInFrame'
 import type { Point } from './types'
 
-const handAt = (x: number, y: number): Point[] =>
-  Array.from({ length: 21 }, () => ({ x, y, z: 0 }))
+const handAt = (x: number, y: number): Point[] => Array.from({ length: 21 }, () => ({ x, y, z: 0 }))
 
-// Remove `.skip` once you have written isHandInFrame.
-describe.skip('isHandInFrame', () => {
+describe('isHandInFrame', () => {
   it('accepts a hand in the middle', () => {
     expect(isHandInFrame(handAt(0.5, 0.5))).toBe(true)
   })

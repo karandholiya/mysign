@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Verdict } from '../core/judge'
-import { marginOfError } from '../core/marginOfError'
+import { likelyRange } from '../core/likelyRange'
 import { pickSome, scoreTest, type Attempt, type Count } from '../core/testScore'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSignLanguages } from '../languages/SignLanguages'
@@ -128,15 +128,21 @@ function describe({ wanted, spoke, answers }: Attempt, words: ReturnType<typeof 
 }
 
 function Results({ attempts, language }: { attempts: Attempt[]; language: SignLanguage }) {
-  const { text } = useLanguage()
+  const { text, language: shown } = useLanguage()
   const words = text.test
   const score = scoreTest(attempts)
+  const percent = new Intl.NumberFormat(shown, { style: 'percent' })
   const rows = (Object.keys(score) as (keyof typeof score)[]).filter((name) => score[name].total > 0)
 
   const save = () => {
     const date = new Date().toISOString()
     const result = { date, language: language.id, limits: language.limits, score, attempts }
     saveFile(`mysign-test-${language.id}-${date.slice(0, 10)}.json`, JSON.stringify(result, null, 2))
+  }
+
+  const describeRange = ({ count, total }: Count) => {
+    const { from, to } = likelyRange(count, total)!
+    return words.range.replace('{from}', percent.format(from)).replace('{to}', percent.format(to))
   }
 
   return (
@@ -147,7 +153,10 @@ function Results({ attempts, language }: { attempts: Attempt[]; language: SignLa
           {rows.map((name) => (
             <tr key={name} data-name={name}>
               <th scope="row">{words.rows[name]}</th>
-              <td>{show(score[name], words.of)}</td>
+              <td>
+                {score[name].count} {words.of} {score[name].total}
+                <small>{describeRange(score[name])}</small>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -158,10 +167,4 @@ function Results({ attempts, language }: { attempts: Attempt[]; language: SignLa
       </button>
     </section>
   )
-}
-
-function show({ count, total }: Count, of: string): string {
-  const margin = marginOfError(count, total)
-  const share = `${Math.round((100 * count) / total)}%${margin === null ? '' : ` ± ${Math.round(100 * margin)}%`}`
-  return `${count} ${of} ${total} (${share})`
 }

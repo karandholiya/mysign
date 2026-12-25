@@ -32,6 +32,8 @@ export const fr: Text = {
     search: 'Rechercher',
     noneFound: 'Aucun signe trouvé. Essayez un autre mot.',
     looksLike: 'ressemble à',
+    looksLikeHelp:
+      'Les signes avec « ressemble à » sont faciles à confondre. Signez-les clairement et vérifiez le mot.',
     ways: '{count} façons de le signer',
     tested: 'Dans les tests : premier mot juste à {right}, bon mot parmi les trois premiers à {top3}.',
   },
@@ -42,6 +44,8 @@ export const fr: Text = {
       waiting: 'Prêt. Levez les mains et signez.',
       closer: 'Approchez-vous un peu de la caméra.',
       back: 'Reculez un peu.',
+      slow: 'Votre appareil n’arrive pas à suivre. Fermez d’autres applications.',
+      outside: 'Votre main est sortie de l’image. Reculez un peu.',
       signing: 'Je regarde votre signe…',
       thinking: 'Je cherche le mot…',
       'too-long': 'Un signe à la fois. Baissez les mains après chaque signe.',
@@ -123,7 +127,9 @@ export const fr: Text = {
       spokeForNothing: 'A parlé alors que ce n’était pas un signe',
     },
     of: 'sur',
-    small: 'C’est un petit test avec une seule personne. Testez plus de signes avant de vous fier aux pourcentages.',
+    range: 'probablement entre {from} et {to}',
+    small:
+      'C’est un petit test avec une seule personne. Le vrai résultat peut donc se trouver n’importe où entre les deux valeurs sous chaque nombre. Avec plus de signes, elles se rapprochent.',
     save: 'Enregistrer les résultats dans un fichier',
   },
   camera: {

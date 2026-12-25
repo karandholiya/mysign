@@ -11,7 +11,10 @@ test('counts what the app would have said, without speaking', async ({ page }) =
   await expect(page.getByText('Make this sign (2 / 10)')).toBeVisible()
 
   await page.getByRole('button', { name: 'Skip to the movements' }).click()
-  await expect(page.locator('tr[data-name=spokeForNothing]')).toContainText('1 of 1', { timeout: 60_000 })
+  const spoke = page.locator('tr[data-name=spokeForNothing]')
+  await expect(spoke).toContainText('1 of 1', { timeout: 60_000 })
+  // One attempt says almost nothing, and the page admits it.
+  await expect(spoke).toContainText('probably 21% to 100%')
   await page.getByRole('button', { name: 'Show the results' }).click()
   await expect(page.getByText('Finished. Here are your results.')).toBeVisible()
 

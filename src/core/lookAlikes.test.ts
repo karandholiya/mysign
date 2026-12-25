@@ -3,8 +3,7 @@ import { lookAlikes } from './lookAlikes'
 
 const chances = (...list: number[]) => list.map((chance) => ({ chance }))
 
-// Remove `.skip` once you have written lookAlikes.
-describe.skip('lookAlikes', () => {
+describe('lookAlikes', () => {
   it('notices two signs with almost the same chance', () => {
     expect(lookAlikes(chances(0.48, 0.45, 0.01))).toBe(true)
   })
@@ -18,7 +17,7 @@ describe.skip('lookAlikes', () => {
   })
 
   it('needs two signs to compare', () => {
-    expect(lookAlikes(chances(0.9))).toBeNull()
-    expect(lookAlikes([])).toBeNull()
+    expect(lookAlikes(chances(0.9))).toBe(false)
+    expect(lookAlikes([])).toBe(false)
   })
 })

@@ -107,7 +107,8 @@ a.link { align-self: flex-start; display: inline-flex; align-items: center; padd
 .captions__language select { min-height: 48px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; }
 .captions__text { min-height: 7.5rem; max-height: 40vh; overflow-y: auto; font-size: clamp(1.8rem, 4.6vw, 3.25rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .captions__text p:not(:first-child) { margin-top: 0.35em; }
-.captions__text p[data-question='true'] { padding-left: 0.4em; border-left: 0.2em solid var(--sun); }
+.captions__text p[data-question='true'] { position: relative; padding-left: 1.4em; }
+.captions__text p[data-question='true']::before { content: '?'; position: absolute; top: 0.1em; left: 0; display: grid; place-items: center; width: 1em; height: 1em; border-radius: 50%; background: var(--sun); font-weight: 800; line-height: 1; }
 .captions__current { color: var(--ink-soft); }
 .captions__empty { max-width: 32em; font-size: clamp(1.15rem, 2.2vw, 1.4rem); font-weight: 500; line-height: 1.4; color: var(--ink-soft); }
 .captions__actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -138,7 +139,8 @@ h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
 .results table { width: 100%; border-collapse: collapse; }
 .results th, .results td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .results th { font-weight: 500; }
-.results td { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.results td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.results td small { display: block; font-size: 1rem; font-weight: 500; color: var(--ink-soft); }
 .test__last { min-height: 1.6em; font-size: 1.2rem; font-weight: 600; }
 
 .question { display: grid; gap: 14px; justify-items: start; }

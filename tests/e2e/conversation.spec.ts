@@ -61,6 +61,18 @@ test('installs the language, then shows what the other person says', async ({ pa
   await expect(captions).toHaveText('Would you like some water?')
 })
 
+test('marks questions, also when the question mark is missing', async ({ page }) => {
+  await pretendRecognition(page, { local: true, installed: true })
+  await page.goto('/#/conversation')
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  await hear(page, 'I live near the station', true)
+  await hear(page, 'where do you live', true)
+  const questions = page.locator('.captions__text p[data-question=true]')
+  await expect(questions).toHaveText(['where do you live'])
+  // The mark itself can be seen.
+  expect(await questions.evaluate((line) => getComputedStyle(line, '::before').content)).toBe('"?"')
+})
+
 test('never uses speech recognition that could send sound to a server', async ({ page }) => {
   await pretendRecognition(page, { local: false, installed: false })
   await page.goto('/#/conversation')

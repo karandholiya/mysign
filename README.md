@@ -30,7 +30,7 @@ The pictures show only the points that MySign follows, not the person.
 - **Sign languages:** choose, search the signs, and add other languages from a file
 - **Test:** measure how well it works for you
 - In English and French, with keyboard control, on computers and phones. It works offline after the
-  first visit
+  first visit, which saves about 56 MB on your device
 
 ## Results
 
@@ -58,7 +58,7 @@ The app does not always say its best guess. When it is not sure, it asks:
 Belgian French is harder because those signs were cut out of fast, natural conversations. See it as an experiment.
 
 Slow devices see fewer images per second. With 15 instead of 30, the best guess for American signs is still right in
-92.6%, and with 10 in 90.4%. Recognising a sign takes 37 ms (median, Core Ultra 5 225H). For Indian signs, the plan's first method, time
+92.6%, and with 10 in 90.4%. Below 7, the app says that the device cannot keep up. Recognising a sign takes 37 ms (median, Core Ultra 5 225H). For Indian signs, the plan's first method, time
 warping with the nearest example, got 54.3% on the same videos.
 [research/](research/README.md) explains how to repeat this.
 
@@ -78,10 +78,8 @@ warping with the nearest example, got 54.3% on the same videos.
 - **Captions** need a recent Chrome on a computer. The browser downloads the spoken language once. We have not
   measured their quality.
 - **Voice** needs a voice on the device that works offline. Otherwise words are only shown.
-
-- **Open exercises.** This project is also for learning. Eight small helper functions in `src/core/` are still to be
-  written, see [LEARN.md](LEARN.md). Until then, only their small extras are missing, for example the warning that two signs
-  look alike.
+- **Distance matters.** With 60 Indian clips shown at half the size, only 32% were right instead of 88%. Very close, it was
+  68%. The app tells you to come closer or to move back.
 
 ## Privacy
 
@@ -129,6 +127,7 @@ Then open http://localhost:4173 in Chrome or Edge. The first build downloads the
 |---|---|
 | `npm run dev` | Development server, updates as you edit |
 | `npm test` | Logic tests |
+| `npm run exercise isHandInFrame` | Checks one of the eight optional exercises, see [LEARN.md](LEARN.md) |
 | `npm run test:e2e` | Tests in Chrome, with a photo and real signers as the camera (run `npm run build` first) |
 
 ## Add another sign language
@@ -149,4 +148,5 @@ can open on the Sign languages screen.
 - American test videos: PopSign ASL v1.0, Georgia Tech (CC BY 4.0)
 - Tracking: MediaPipe. Running the sign model: LiteRT.js. Both by Google (Apache 2.0)
 
-Full texts: [public/licences.txt](public/licences.txt).
+The code of MySign is free to use under the [MIT licence](LICENSE). Licences of everything else:
+[public/licences.txt](public/licences.txt).

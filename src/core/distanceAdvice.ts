@@ -1,22 +1,22 @@
-import type { BodyPoint } from './types'
+import type { TrackedFrame } from './types'
 
 /**
- * YOUR TURN (stage 2 exercise, explained in LEARN.md).
- *
- * Tell the signer to move closer or further back, using the width of the shoulders.
- *
- * - body[11] is the left shoulder and body[12] is the right shoulder
- * - x runs from 0 (left side of the picture) to 1 (right side)
- * - shoulders narrower than 0.12 of the picture: 'closer'
- * - shoulders wider than 0.6 of the picture: 'back'
- * - anything in between: 'good'
- * - no body, or a shoulder is missing: null
- *
- * To check your work: in distanceAdvice.test.ts change `describe.skip` to `describe`,
- * then run `npm test`.
- *
- * It returns null until you write it, and the Talk screen simply gives no advice.
+ * Width of the shoulders, as a share of the longer side of the picture. We filmed 60 Indian clips
+ * again at other sizes. Right at 0.26: 88%, at 0.14: 32%, at 0.10: 8%, and very close, at 0.45: 68%.
  */
-export function distanceAdvice(_body: BodyPoint[] | null): 'closer' | 'back' | 'good' | null {
-  return null
+const TOO_FAR = 0.2
+const TOO_CLOSE = 0.4
+/** In an upright phone picture there is more room below. Up to 0.53, American signs worked well. */
+const TOO_CLOSE_UPRIGHT = 0.55
+
+/** Tells the signer to come closer or to move back. Null when nobody is in the picture. */
+export function distanceAdvice({
+  body,
+  aspect,
+}: Pick<TrackedFrame, 'body' | 'aspect'>): 'closer' | 'back' | 'good' | null {
+  const [left, right] = [body?.[11], body?.[12]]
+  if (!left || !right) return null
+  const width = Math.hypot((left.x - right.x) * aspect, left.y - right.y) / Math.max(aspect, 1)
+  if (width < TOO_FAR) return 'closer'
+  return width > (aspect < 1 ? TOO_CLOSE_UPRIGHT : TOO_CLOSE) ? 'back' : 'good'
 }

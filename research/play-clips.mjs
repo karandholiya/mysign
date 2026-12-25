@@ -38,15 +38,17 @@ await server.listen()
 const temporary = await mkdtemp(join(tmpdir(), 'mysign-'))
 const count = { 'says the right word': 0, 'says a wrong word': 0, 'asks, right word among them': 0, 'asks, right word missing': 0, 'no answer': 0 }
 
+// One browser turns all videos into films, so that the models load only once.
+const maker = await chromium.launch({ channel: 'chrome' })
+const page = await maker.newPage()
+let body = null
+await page.route('**/clip', (route) => route.fulfill({ body, contentType: 'video/mp4' }))
+await page.goto(`http://localhost:${server.config.server.port}/research/track.html`)
+await page.waitForFunction(() => 'webcamPictures' in window)
+
 for (const { name, word } of clips) {
-  const maker = await chromium.launch({ channel: 'chrome' })
-  const page = await maker.newPage()
-  const body = await videoOf(name)
-  await page.route('**/clip', (route) => route.fulfill({ body, contentType: 'video/mp4' }))
-  await page.goto(`http://localhost:${server.config.server.port}/research/track.html`)
-  await page.waitForFunction(() => 'webcamPictures' in window)
+  body = await videoOf(name)
   const { pictures, rest } = await page.evaluate((shoulders) => window.webcamPictures('/clip', shoulders), shoulders)
-  await maker.close()
   const handsDown = Array(30).fill(rest)
   const film = [...handsDown, ...pictures, ...handsDown]
   const file = join(temporary, 'camera.mjpeg')
@@ -69,6 +71,7 @@ for (const { name, word } of clips) {
   if (process.env.PICTURES) await app.screenshot({ path: join(process.env.PICTURES, `${name}.png`) })
   await browser.close()
 }
+await maker.close()
 await rm(temporary, { recursive: true })
 await server.close()
 console.log(JSON.stringify(count))

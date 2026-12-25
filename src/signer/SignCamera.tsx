@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { distanceAdvice } from '../core/distanceAdvice'
 import { judge, type Verdict } from '../core/judge'
+import { leftThePicture } from '../core/leftThePicture'
 import { SignDetector, type Phase } from '../core/signDetector'
+import { Steady } from '../core/steady'
 import type { TrackedFrame } from '../core/types'
 import { useText } from '../i18n/LanguageContext'
 import type { SignLanguage } from '../languages/types'
 import { loadRecogniser, type Guess, type Recogniser } from '../recognition/recogniser'
 import { CameraView, type TrackingInfo } from '../tracking/CameraView'
+
+/**
+ * Images per second. Below this, signs get lost. With 7.5, 88.5% of the American signs were
+ * still right, and we did not test less.
+ */
+const TOO_SLOW = 7
+/** A hint appears only after its reason has lasted this long. */
+const HINT_AFTER_MS = 2000
+
+type Hint = 'slow' | 'closer' | 'back' | null
 
 interface Props {
   language: SignLanguage
@@ -19,10 +31,13 @@ export function SignCamera({ language, onSign }: Props) {
   const text = useText()
   /** Null until the camera and the trackers have started. */
   const [phase, setPhase] = useState<Phase | null>(null)
-  const [advice, setAdvice] = useState<ReturnType<typeof distanceAdvice>>(null)
+  const [hint, setHint] = useState<Hint>(null)
+  /** True after a sign with a hand outside the picture, until the next sign. */
+  const [outside, setOutside] = useState(false)
   const [thinking, setThinking] = useState(false)
   const { recogniser, failed, retry } = useRecogniser(language)
   const detector = useRef(new SignDetector())
+  const hints = useRef(new Steady<Hint>(null, HINT_AFTER_MS))
 
   const recognise = async (images: TrackedFrame[]) => {
     if (!recogniser) return
@@ -36,15 +51,20 @@ export function SignCamera({ language, onSign }: Props) {
     }
   }
 
-  const onTrack = ({ frame }: TrackingInfo) => {
+  const onTrack = ({ frame, speed }: TrackingInfo) => {
     const { phase, sign, cutOff } = detector.current.add(frame)
     setPhase(phase)
-    setAdvice(distanceAdvice(frame.body))
+    if (sign) setOutside(leftThePicture(sign))
     if (sign && !cutOff) void recognise(sign)
+
+    // While the signs are still loading, every device is slow.
+    const isSlow = recogniser !== null && speed.fps < TOO_SLOW
+    const distance = distanceAdvice(frame)
+    setHint(hints.current.add(frame.time, isSlow ? 'slow' : distance === 'good' ? null : distance))
   }
 
   const status = !recogniser || !phase ? 'loading' : thinking ? 'thinking' : phase
-  const message = status === 'waiting' && (advice === 'closer' || advice === 'back') ? advice : status
+  const message = status !== 'waiting' ? status : (hint ?? (outside ? 'outside' : 'waiting'))
 
   return (
     <div className="talk__camera" data-status={status}>

@@ -25,12 +25,19 @@ export class BackgroundWorker<Message> {
     }
   }
 
-  /** Anything in `transfer` moves to the worker instead of being copied. */
-  ask(message: Message, transfer: Transferable[] = []): Promise<unknown> {
+  /**
+   * Anything in `transfer` moves to the worker instead of being copied. A worker can also get
+   * stuck without any error. With `patienceMs`, that counts as an error after so much time.
+   */
+  ask(message: Message, transfer: Transferable[] = [], patienceMs = Infinity): Promise<unknown> {
     return new Promise((resolve, reject) => {
       const id = this.nextId++
       this.waiting.set(id, { resolve, reject })
       this.worker.postMessage({ id, message }, transfer)
+      if (patienceMs === Infinity) return
+      setTimeout(() => {
+        if (this.waiting.delete(id)) reject(new Error('A background worker does not answer'))
+      }, patienceMs)
     })
   }
 
