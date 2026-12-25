@@ -579,11 +579,11 @@ videos, tested in the same way:
 
 | Indian signs | Stage 4 | Now |
 |---|---|---|
-| Best guess is right | 84.2% | 87.9% |
+| Best guess is right | 84.2% | 88.0% |
 | Right word is in the top 3 | 94.3% | 95.8% |
-| Says the right word by itself | 43.9% | 46.6% |
-| Says a wrong word | 0.9% | 0.9% |
-| Speaks for an American sign, which it should not know | 7.4% | 4.1% |
+| Says the right word by itself | 43.9% | 44.5% |
+| Says a wrong word | 0.9% | 0.8% |
+| Speaks for an American sign, which it should not know | 7.4% | 3.8% |
 
 On the Talk screen, **Wrong word?** shows the next best words, and **Show it large** fills the screen
 for the person opposite you. The words can be turned around when the phone lies on a table.
@@ -592,6 +592,7 @@ for the person opposite you. The words can be turned around when the phone lies 
 |---|---|
 | `src/core/movement.ts` | Describes places and shapes of both hands with 384 numbers |
 | `src/core/mirror.ts` | Turns a sign around, as if the other hand had made it |
+| `src/core/assignHands.ts` | Now leaves out faces that were taken for hands |
 | `src/signer/LargePhrase.tsx` | The full-screen words |
 
 ### Why we did it this way
@@ -606,14 +607,25 @@ With places of the hands that made it worse: the right hand was sometimes left, 
 allow for both. Now the app turns a sign around when the left hand does most of the work. In the test, clips
 where the left hand did more got 86.7%, the others 88.1%.
 
+**A face is not a hand.** One browser test failed only sometimes. I did not just run it again, but wrote down
+what the tracker saw in every image. It had taken the man's face for a hand! That "hand" never went down, so the app
+waited, and then asked about words like "arm" or "police". Now a hand must belong to an arm: something that lies
+completely in the face, while both wrists are somewhere else, is left out. After that, the app found every
+repetition of the sign, and the right word was among the three each time.
+
+In the 365 American videos the false hand appeared 313 times. 79% of them came from only two of the eight signers,
+both men with a beard. The average had hidden that.
+
 **One mistake should cost one click.** Even a good model is wrong sometimes. Before, you had to undo and sign
 again. Now the right word is usually one tap away.
 
 ### Interview questions
 
-**1. How did you decide what to improve?**
-I changed one thing at a time and ran the same fair test. Only what helped stayed in. What did not help:
-looking at the model's earlier steps, mixing in the nearest example, and a second look at the mirrored sign.
+**1. Tell me about a difficult bug.**
+A test failed only sometimes. The easy answer was "the computer is slow". But the logs showed a hand where there was
+none: the face. First I measured on 4,649 videos how far real hands are from the wrists. A simple distance limit
+would have removed real hands too, so I combined two signs: far from both wrists, and inside the face. It removes
+313 of 17,480 hands in the phone videos, and only 12 of 167,080 in the Indian ones.
 
 **2. You tried many settings on the same videos. What is the danger?**
 Then I choose what fits these videos, not what works best in general, and the result looks a little too good.

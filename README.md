@@ -41,23 +41,24 @@ recording sessions that it had not learned from, and Belgian French on people th
 |---|---|---|---|
 | Clips, words | 365, 250 | 4,284, 262 | 2,554, 150 |
 | People | 8 signers | 89 recording sessions | 10 signers |
-| Best guess is right | 93.2% | 87.9% | 61.2% |
+| Best guess is right | 93.4% | 88.0% | 61.2% |
 | Right word is in the top 3 | 98.6% | 95.8% | 80.5% |
-| Lowest and highest person or session | 80.3% and 100% | 62.5% and 100% | 39.1% and 72.2% |
+| Lowest and highest person or session | 82.0% and 100% | 62.5% and 100% | 39.1% and 72.2% |
 
 The app does not always say its best guess. When it is not sure, it asks:
 
 | | American | Indian | Belgian French |
 |---|---|---|---|
-| Says the right word by itself | 68.8% | 46.6% | 23.0% |
-| Says a wrong word | 0.0% | 0.9% | 1.3% |
-| Asks, with the right word among the three | 29.9% | 48.7% | 56.5% |
+| Says the right word by itself | 72.6% | 44.5% | 23.0% |
+| Says a wrong word | 1.1% | 0.8% | 1.3% |
+| Asks, with the right word among the three | 24.9% | 50.8% | 56.5% |
 | Asks, but the right word is missing | 1.4% | 3.9% | 19.1% |
-| Speaks although the sign is unknown | 5.3% | 5.1% | 3.9% |
+| Speaks although the sign is unknown | 5.3% | 4.8% | 3.9% |
 
 Belgian French is harder because those signs were cut out of fast, natural conversations. See it as an experiment.
 
-Recognising a sign takes 37 ms (median, Core Ultra 5 225H). For Indian signs, the plan's first method, time
+Slow devices see fewer images per second. With 15 instead of 30, the best guess for American signs is still right in
+92.6%, and with 10 in 90.4%. Recognising a sign takes 37 ms (median, Core Ultra 5 225H). For Indian signs, the plan's first method, time
 warping with the nearest example, got 54.3% on the same videos.
 [research/](research/README.md) explains how to repeat this.
 

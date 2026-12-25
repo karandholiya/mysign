@@ -14,7 +14,7 @@ export default async function prepareCameras() {
   const page = await browser.newPage()
   await writeFile('tests/assets/person.mjpeg', await fromPhoto(page, photo!))
   await writeFile('tests/assets/girl.mjpeg', await fromVideo(page, girl!))
-  await writeFile('tests/assets/touch.mjpeg', await fromVideo(page, touch!))
+  await writeFile('tests/assets/touch.mjpeg', await fromVideo(page, touch!, 0.2))
   await browser.close()
 }
 
@@ -39,11 +39,12 @@ async function fromPhoto(page: Page, photo: Buffer): Promise<Buffer> {
 }
 
 /**
- * Turns the phone video into 640 x 480 camera pictures at 30 per second. The first and
- * last picture, with the hands down, are repeated for a second. Chrome plays it in a loop.
+ * Turns the phone video into 640 x 480 camera pictures at 30 per second. Before and after it,
+ * the last picture, with the hands down, stays for a second. Chrome plays it in a loop.
+ * `from` skips the first seconds, where the hand still comes from the record button.
  */
-async function fromVideo(page: Page, file: Buffer): Promise<Buffer> {
-  const pictures = await page.evaluate(async (source) => {
+async function fromVideo(page: Page, file: Buffer, from = 0): Promise<Buffer> {
+  const pictures = await page.evaluate(async ({ source, from }) => {
     const video = document.createElement('video')
     video.muted = true
     video.src = source
@@ -54,15 +55,15 @@ async function fromVideo(page: Page, file: Buffer): Promise<Buffer> {
     const context = canvas.getContext('2d')!
     const width = (video.videoWidth / video.videoHeight) * 480
     const result: string[] = []
-    for (let time = 1 / 60; time < video.duration; time += 1 / 30) {
+    for (let time = from + 1 / 60; time < video.duration; time += 1 / 30) {
       video.currentTime = time
       await new Promise((done) => video.addEventListener('seeked', done, { once: true }))
       context.drawImage(video, (640 - width) / 2, 0, width, 480)
       result.push(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]!)
     }
     return result
-  }, `data:video/mp4;base64,${file.toString('base64')}`)
-  const still = (picture: string) => Array<string>(30).fill(picture)
-  const all = [...still(pictures[0]!), ...pictures, ...still(pictures.at(-1)!)]
+  }, { source: `data:video/mp4;base64,${file.toString('base64')}`, from })
+  const handsDown = Array<string>(30).fill(pictures.at(-1)!)
+  const all = [...handsDown, ...pictures, ...handsDown]
   return Buffer.concat(all.map((picture) => Buffer.from(picture, 'base64')))
 }

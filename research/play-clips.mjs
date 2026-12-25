@@ -1,40 +1,54 @@
-// Plays videos of real signers as the camera of the built app, and shows what the app does.
+// Plays videos of real signers as the camera of the built app, and counts what the app does.
+// This also finds problems that tests on tracked clips cannot see.
 //
-// Usage: node research/play-clips.mjs <folder with zips> <language id> <clip id>...
+// Usage: node research/play-clips.mjs <folder with zips or videos> <language id> <clips.json>
+//   clips.json: [{ "name": "file name without .mp4", "word": "what is signed" }, ...]
 // The app must be running: npm run preview. The pictures are deleted afterwards.
-// Every video is played in a loop, ROUNDS=3 times.
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+// Every video is played in a loop, and the first answer counts. To go faster, start it twice with
+// PORT=4189 PART=1/2 and PORT=4190 PART=2/2.
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
 import { listZip, readZipped } from './zip.mjs'
 
-const ROUNDS = Number(process.env.ROUNDS ?? 3)
-const [folder, language, ...wanted] = process.argv.slice(2)
-const entries = []
-for (const name of (await readdir(folder)).filter((name) => name.endsWith('.zip'))) {
-  entries.push(...(await listZip(join(folder, name))))
+const [folder, language, clipsFile] = process.argv.slice(2)
+const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number)
+const clips = JSON.parse(await readFile(clipsFile, 'utf8')).filter((_, i) => i % parts === part - 1)
+const files = await readdir(folder)
+const zipped = []
+for (const name of files.filter((name) => name.endsWith('.zip'))) {
+  zipped.push(...(await listZip(join(folder, name))))
 }
-const server = await createServer({ server: { port: Number(process.env.PORT ?? 4189), strictPort: true, hmr: false, watch: null }, logLevel: 'silent' })
+/** People in the zips stand far away, so the video is cut to them: 3.8 shoulder widths. */
+const shoulders = zipped.length ? 3.8 : 0
+const videoOf = (name) => {
+  if (files.includes(`${name}.mp4`)) return readFile(join(folder, `${name}.mp4`))
+  const entry = zipped.find((entry) => entry.name.replace(/\.\w+$/, '').replaceAll('/', '~') === name)
+  if (!entry) throw new Error(`${name}: not found`)
+  return readZipped(entry)
+}
+
+const server = await createServer({
+  server: { port: Number(process.env.PORT ?? 4189), strictPort: true, hmr: false, watch: null },
+  logLevel: 'silent',
+})
 await server.listen()
 const temporary = await mkdtemp(join(tmpdir(), 'mysign-'))
+const count = { 'says the right word': 0, 'says a wrong word': 0, 'asks, right word among them': 0, 'asks, right word missing': 0, 'no answer': 0 }
 
-for (const id of wanted) {
-  const entry = entries.find(({ name }) => name.replace(/\.\w+$/, '').replaceAll('/', '~') === id)
-  if (!entry) {
-    console.log(`${id}: not found`)
-    continue
-  }
+for (const { name, word } of clips) {
   const maker = await chromium.launch({ channel: 'chrome' })
   const page = await maker.newPage()
-  await page.route('**/clip', async (route) => route.fulfill({ body: await readZipped(entry), contentType: 'video/mp4' }))
+  const body = await videoOf(name)
+  await page.route('**/clip', (route) => route.fulfill({ body, contentType: 'video/mp4' }))
   await page.goto(`http://localhost:${server.config.server.port}/research/track.html`)
   await page.waitForFunction(() => 'webcamPictures' in window)
-  const pictures = await page.evaluate(() => window.webcamPictures('/clip', 3.8))
+  const { pictures, rest } = await page.evaluate((shoulders) => window.webcamPictures('/clip', shoulders), shoulders)
   await maker.close()
-  const still = (picture) => Array(30).fill(picture)
-  const film = [...still(pictures[0]), ...pictures, ...still(pictures.at(-1))]
+  const handsDown = Array(30).fill(rest)
+  const film = [...handsDown, ...pictures, ...handsDown]
   const file = join(temporary, 'camera.mjpeg')
   await writeFile(file, Buffer.concat(film.map((picture) => Buffer.from(picture, 'base64'))))
 
@@ -45,22 +59,16 @@ for (const id of wanted) {
   const app = await browser.newPage({ permissions: ['camera'], viewport: { width: 1280, height: 900 }, locale: 'en-GB' })
   await app.addInitScript((id) => localStorage.setItem('mysign.sign-language', id), language)
   await app.goto('http://localhost:4173/#/talk')
-  // The film repeats. The first round can start in the middle of the sign, so look at several.
-  const answers = []
-  for (let round = 0; round < ROUNDS; round++) {
-    const answer = app.locator('.board__word, .choice > span')
-    const found = await answer.first().waitFor({ timeout: 60_000 }).then(() => true, () => false)
-    if (!found) break
-    const asked = (await app.locator('.choice').count()) > 0
-    const texts = (await answer.allInnerTexts()).map((text) => text.trim())
-    answers.push(`${asked ? 'asks' : 'says'} ${texts.join(' / ')}`)
-    if (round < ROUNDS - 1) {
-      await app.getByRole('button', { name: asked ? 'None of these' : 'Clear' }).click()
-    }
-  }
-  console.log(`${id}: ${answers.join(', then ') || 'nothing'}`)
-  if (process.env.PICTURES) await app.screenshot({ path: join(process.env.PICTURES, `${id}.png`) })
+  const answer = app.locator('.board__word, .choice > span')
+  await answer.first().waitFor({ timeout: 45_000 }).catch(() => {})
+  const asked = (await app.locator('.choice').count()) > 0
+  const words = (await answer.allInnerTexts()).map((text) => text.trim())
+  const right = words.includes(word)
+  count[!words.length ? 'no answer' : asked ? `asks, right word ${right ? 'among them' : 'missing'}` : `says ${right ? 'the right' : 'a wrong'} word`]++
+  console.log(`${name}: ${word} → ${asked ? 'asks' : 'says'} ${words.join(' / ') || 'nothing'}`)
+  if (process.env.PICTURES) await app.screenshot({ path: join(process.env.PICTURES, `${name}.png`) })
   await browser.close()
 }
 await rm(temporary, { recursive: true })
 await server.close()
+console.log(JSON.stringify(count))

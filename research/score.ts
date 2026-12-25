@@ -1,11 +1,14 @@
 import { SignDetector } from '../src/core/signDetector'
 import type { TrackedFrame } from '../src/core/types'
 import { american } from '../src/languages/american'
-import { askModel, loadRecogniser } from '../src/recognition/recogniser'
+import { describeSign, loadRecogniser } from '../src/recognition/recogniser'
 import { unpackClip } from './clipFile'
-import { mirror } from './mirror'
+import { raiseAndLower } from './raise'
 
-/** Finds the signs in a clip exactly like the Talk screen does. */
+/**
+ * Finds the signs in a clip like the Talk screen does. One difference: some clips start with the hands
+ * up. The app would ignore such a sign (`cutOff`), but here it counts, as the harder case.
+ */
 function cutLikeTheApp(images: TrackedFrame[]): TrackedFrame[][] {
   const detector = new SignDetector()
   const signs: TrackedFrame[][] = []
@@ -24,6 +27,21 @@ function cutLikeTheApp(images: TrackedFrame[]): TrackedFrame[][] {
     if (sign) signs.push(sign)
   }
   return signs
+}
+
+/**
+ * What a slower device would have seen: only every second or third image.
+ * The words are the best guesses for the longest movement.
+ */
+async function scoreSlower(address: string, every: number[]) {
+  const recogniser = await loadRecogniser(american)
+  const images = unpackClip(await (await fetch(address)).arrayBuffer())
+  const answers: string[][] = []
+  for (const step of every) {
+    const sign = longestCut(images.filter((_, index) => index % step === 0))
+    answers.push((await recogniser.recognise(sign)).slice(0, 3).map(({ sign }) => sign.text))
+  }
+  return answers
 }
 
 /** Every sign of the language with its chance, best first, for the whole clip and as cut by the app. */
@@ -65,19 +83,37 @@ async function sureness(address: string) {
   }
 }
 
-/**
- * The model's summary of the longest movement in a clip, as made and mirrored. Other
- * languages learn from these numbers.
- */
+/** The description of the longest movement in a clip. Other languages learn from these numbers. */
 async function summarise(address: string) {
   const images = unpackClip(await (await fetch(address)).arrayBuffer())
-  const cuts = cutLikeTheApp(images)
-  const sign = cuts.toSorted((a, b) => b.length - a.length)[0] ?? images
-  const [asMade, mirrored] = await Promise.all([askModel(sign), askModel(mirror(sign))])
-  return {
-    found: cuts.length,
-    summaries: [...asMade.summary, ...mirrored.summary],
-  }
+  return { found: cutLikeTheApp(images).length, summary: [...(await describeSign(longestCut(images)))] }
 }
 
-Object.assign(window, { scoreClip, sureness, summarise, words: american.signs.map(({ text }) => text) })
+const longestCut = (images: TrackedFrame[]) =>
+  cutLikeTheApp(images).toSorted((a, b) => b.length - a.length)[0] ?? images
+
+/**
+ * The same for many clips that follow each other in one file. These clips start and end with the
+ * hands up. With `seeds` the hands come up first and go down again, and the app cuts the sign.
+ */
+async function summariseMany(address: string, sizes: number[], seeds: number[] | null) {
+  const file = await (await fetch(address)).arrayBuffer()
+  const summaries: number[][] = []
+  let at = 0
+  for (const [i, size] of sizes.entries()) {
+    const images = unpackClip(file.slice(at, at + size))
+    const sign = seeds ? longestCut(raiseAndLower(images, seeds[i]!)) : images
+    summaries.push([...(await describeSign(sign))])
+    at += size
+  }
+  return summaries
+}
+
+Object.assign(window, {
+  scoreClip,
+  scoreSlower,
+  sureness,
+  summarise,
+  summariseMany,
+  words: american.signs.map(({ text }) => text),
+})

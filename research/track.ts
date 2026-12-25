@@ -6,6 +6,7 @@ import {
   type InputVideoTrack,
   type VideoSample,
 } from 'mediabunny'
+import { SignDetector } from '../src/core/signDetector'
 import type { TrackedFrame } from '../src/core/types'
 import { loadTracker } from '../src/tracking/tracker'
 import { packClip } from './clipFile'
@@ -104,26 +105,52 @@ async function findSigner(track: InputVideoTrack, shoulders: number): Promise<Ar
   throw new Error('No person found')
 }
 
-/** The video as webcam pictures: 640 x 480, 30 per second, cut to the signer. */
-async function webcamPictures(address: string, shoulders: number): Promise<string[]> {
+/**
+ * The video as webcam pictures: 640 x 480, 30 per second, cut to the signer.
+ * Without `shoulders` the whole video is shown, with black at the sides.
+ * `rest` is a picture with the hands down, to show before and after the sign.
+ */
+async function webcamPictures(address: string, shoulders: number) {
   const file = await (await fetch(address)).blob()
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) })
   const track = await input.getPrimaryVideoTrack()
   if (!track) throw new Error('No video in this file')
-  const area = await findSigner(track, shoulders)
+  const { displayWidth: width, displayHeight: height } = track
+  const area = shoulders
+    ? await findSigner(track, shoulders)
+    : { x: (width - height / 0.75) / 2, y: 0, width: height / 0.75, height }
   const canvas = new OffscreenCanvas(640, 480)
   const length = await track.computeDuration()
   const times = Array.from({ length: Math.floor(length * 30) }, (_, i) => i / 30)
   const pictures: string[] = []
+  const ends: ImageBitmap[] = []
   for await (const sample of new VideoSampleSink(track).samplesAtTimestamps(times)) {
     if (!sample) continue
     drawArea(sample, canvas.getContext('2d')!, area)
     sample.close()
+    ends.splice(1, 1, await createImageBitmap(canvas)) // keeps the first and the last picture
     const picture = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 })
     pictures.push(toBase64(await picture.arrayBuffer()))
   }
   input.dispose()
-  return pictures
+
+  // Some videos stop while the hands are still up. Then nobody is in the picture for a moment.
+  canvas.getContext('2d')!.fillRect(0, 0, 640, 480)
+  const empty = toBase64(await (await canvas.convertToBlob({ type: 'image/jpeg' })).arrayBuffer())
+  const [first, last] = [await areHandsDown(ends[0]!), await areHandsDown(ends.at(-1)!)]
+  return { pictures, rest: last ? pictures.at(-1)! : first ? pictures[0]! : empty }
+}
+
+async function areHandsDown(picture: ImageBitmap): Promise<boolean> {
+  const tracker = await start()
+  await forgetLastClip(1)
+  const detector = new SignDetector()
+  let raised = false
+  for (let i = 0; i < 4; i++) {
+    const image = await tracker.track(picture, (clock += 40))
+    raised = detector.add(image).phase !== 'waiting'
+  }
+  return !raised
 }
 
 /** Empty pictures make the trackers let go of the previous person. */

@@ -28,7 +28,8 @@ than two.
    This needs Python with numpy. `<phone descriptions>` are clips of another sign language, to check that the app
    does not speak for signs it does not know.
 7. **Check.** `node research/check-pack.mjs <name>.mysign <descriptions> <signs.json>`, and
-   `node research/play-clips.mjs <zips> <id> <clip id>` to play a video as the camera of the real app.
+   `node research/play-clips.mjs <zips> <id> <clips.json>` to play videos as the camera of the real app. Do not skip
+   this one: it shows problems that tests on stored points cannot show.
 
 ## The Belgian French pack
 
@@ -50,6 +51,7 @@ The words in `french.json` are the labels of the dataset with proper spelling. N
 | Script | What it measures |
 |---|---|
 | `score-american.mjs` | American signs: accuracy per signer |
+| `slower.mjs` | American signs on devices that see fewer images per second |
 | `sureness.mjs`, `limits.mjs` | When the app should ask instead of speak |
 | `make_pack.py`, `make_lsfb_pack.py` | A language pack: accuracy, limits, unknown signs |
 | `nearest.py` | Time warping with the nearest example, to compare with |
