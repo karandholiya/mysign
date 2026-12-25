@@ -58,9 +58,11 @@ The app does not always say its best guess. When it is not sure, it asks:
 Belgian French is harder because those signs were cut out of fast, natural conversations. See it as an experiment.
 
 Slow devices see fewer images per second. With 15 instead of 30, the best guess for American signs is still right in
-92.6%, and with 10 in 90.4%. Below 7, the app says that the device cannot keep up. Recognising a sign takes 37 ms (median, Core Ultra 5 225H). For Indian signs, the plan's first method, time
-warping with the nearest example, got 54.3% on the same videos.
-[research/](research/README.md) explains how to repeat this.
+92.6%, and with 10 in 90.4%. Below 7, the app says that the device cannot keep up. Recognising a sign takes 37 ms
+(median, Core Ultra 5 225H).
+
+For Indian signs, the plan's first method, time warping with the nearest example, got 54.3% on the same videos.
+[research/](research/README.md) explains how to repeat all this.
 
 ## Limits
 

@@ -1,3 +1,4 @@
+import { howManySigns } from '../i18n/howManySigns'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSignLanguages } from '../languages/SignLanguages'
 
@@ -21,7 +22,7 @@ export function Home() {
       <a className="home__language" href="#/languages">
         <span>
           <strong>{current.name[shown]}</strong>
-          {text.home.signs.replace('{count}', String(current.signs.length))}
+          {howManySigns(text, current.signs.length)}
         </span>
         <span className="home__change">{text.home.change}</span>
       </a>

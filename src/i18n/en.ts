@@ -6,6 +6,7 @@ export const en = {
   home: {
     talk: 'Start talking',
     signs: '{count} signs',
+    oneSign: '1 sign',
     conversation: 'Have a conversation',
     talkHelp: 'You sign, and MySign says it',
     conversationHelp: 'You sign, and see what the other person says',

@@ -128,6 +128,8 @@ Open `exercises/distanceAdvice.ts`. It tells the signer to move closer or furthe
 3. Compare the width with 0.12 and 0.6.
 4. Run `npm run exercise distanceAdvice` to check your work.
 
+The app itself uses limits that we measured later, see stage 10.
+
 ### Interview questions
 
 **1. How does the app know when a sign starts and ends?**
@@ -628,14 +630,15 @@ still happen in the next 365. The limits for American signs changed a little too
 silent, and you could not know why. In our test, 93.4% of the American signs were right with 30 images per second,
 92.6% with 15, 90.4% with 10 and 88.5% with 7.5.
 
-**Never wait forever.** In 2 of 24 test starts with several browsers at once, the hand model on the graphics chip
+**Never wait forever.** In 2 of 30 test starts with several browsers at once, the hand model on the graphics chip
 never answered, without an error. We do not know why. Now the hands start on the main processor and move over when the
 graphics chip is ready. If the chip stops later, they move back. In four runs the app was ready after 2.5 to 4.6 seconds,
 while the graphics chip needed 6.7 to 9.3.
 
 **Distance matters more than we thought.** We showed the app 60 Indian clips at other sizes. With the shoulders on
-0.26 of the picture's width, 88% were right. At 0.14 it was 32%, and very close, at 0.45, it was 68%. So the app asks
-you to come closer or to move back. Our first limits were guesses, and they were wrong.
+0.26 of the picture's width, 88% were right. At 0.14 it was 32%, and at 0.07 only 2%. Very close, at 0.45, it was 68%,
+and at 0.60 it was 35%. So the app asks you to come closer or to move back. Our first limits were guesses, and they were
+wrong. One good thing: in none of these tests was it sure of a wrong word. It just became less sure.
 
 **One mistake should cost one click.** Even a good model is wrong sometimes. Before, you had to undo and sign
 again. Now the right word is usually one tap away.

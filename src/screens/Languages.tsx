@@ -2,6 +2,7 @@ import { useMemo, useState, type ChangeEvent } from 'react'
 import { lookAlikeSigns } from '../core/lookAlikeSigns'
 import { search } from '../core/search'
 import { waysToSign } from '../core/waysToSign'
+import { howManySigns } from '../i18n/howManySigns'
 import { useLanguage } from '../i18n/LanguageContext'
 import { writePack, type PackLanguage } from '../languages/pack'
 import { useSignLanguages } from '../languages/SignLanguages'
@@ -21,7 +22,7 @@ export function Languages() {
         {all.map((language) => (
           <li key={language.id} className="card" data-current={language === current}>
             <h2>{language.name[shown]}</h2>
-            <p>{text.home.signs.replace('{count}', String(language.signs.length))}</p>
+            <p>{howManySigns(text, language.signs.length)}</p>
             {language.tested && (
               <p>
                 {words.tested
@@ -125,7 +126,7 @@ function SignList({ language }: { language: SignLanguage }) {
       <p role="status" className="note">
         {found.length === 0
           ? text.languages.noneFound
-          : text.home.signs.replace('{count}', String(found.length))}
+          : howManySigns(text, found.length)}
       </p>
       {twins.some(Boolean) && <p className="note">{text.languages.looksLikeHelp}</p>}
       <ul lang={language.speech}>

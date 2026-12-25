@@ -1,6 +1,6 @@
 // Makes the pictures for the README. The camera image is hidden, so only the points are shown.
 // Usage: run the browser tests once (they make the camera files), start `npm run preview`,
-// then: node scripts/take-pictures.mjs
+// then: node scripts/take-pictures.mjs, or only some: node scripts/take-pictures.mjs talk large
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from '@playwright/test'
@@ -36,26 +36,38 @@ const picture = async ({ page, browser }, name, tries = 1) => {
   console.log(`docs/${name}.png`)
 }
 
-const talk = await open('girl.mjpeg', 'american', 'talk')
-await talk.page.locator('.board__word').first().waitFor({ timeout: 60_000 })
-await signing(talk.page)
-await picture(talk, 'talk', 8)
-
-const notSure = await open('touch.mjpeg', 'american', 'talk')
-await notSure.page.locator('.choice').first().waitFor({ timeout: 60_000 })
-await signing(notSure.page)
-await picture(notSure, 'not-sure', 8)
-
-const languages = await open('girl.mjpeg', 'indian', 'languages')
-await languages.page.getByRole('heading', { name: 'Signs in Indian Sign Language' }).waitFor()
-await picture(languages, 'languages')
-
-const test = await open('girl.mjpeg', 'american', 'test')
-await test.page.locator('.results').waitFor({ timeout: 60_000 })
-await signing(test.page)
-await picture(test, 'test', 8)
-
-const large = await open('girl.mjpeg', 'american', 'talk')
-await large.page.locator('.board__word').first().waitFor({ timeout: 60_000 })
-await large.page.getByRole('button', { name: 'Show it large' }).click()
-await picture(large, 'large')
+const pictures = {
+  async talk() {
+    const talk = await open('girl.mjpeg', 'american', 'talk')
+    await talk.page.locator('.board__word').first().waitFor({ timeout: 60_000 })
+    await signing(talk.page)
+    await picture(talk, 'talk', 8)
+  },
+  async 'not-sure'() {
+    const notSure = await open('touch.mjpeg', 'american', 'talk')
+    await notSure.page.locator('.choice').first().waitFor({ timeout: 60_000 })
+    await signing(notSure.page)
+    await picture(notSure, 'not-sure', 8)
+  },
+  async languages() {
+    const languages = await open('girl.mjpeg', 'indian', 'languages')
+    await languages.page.getByRole('heading', { name: 'Signs in Indian Sign Language' }).waitFor()
+    await picture(languages, 'languages')
+  },
+  async test() {
+    const test = await open('girl.mjpeg', 'american', 'test')
+    await test.page.locator('.results').waitFor({ timeout: 60_000 })
+    await signing(test.page)
+    await picture(test, 'test', 8)
+  },
+  async large() {
+    const large = await open('girl.mjpeg', 'american', 'talk')
+    await large.page.locator('.board__word').first().waitFor({ timeout: 60_000 })
+    await large.page.getByRole('button', { name: 'Show it large' }).click()
+    await picture(large, 'large')
+  },
+}
+const wanted = process.argv.slice(2)
+for (const [name, take] of Object.entries(pictures)) {
+  if (!wanted.length || wanted.includes(name)) await take()
+}

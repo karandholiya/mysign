@@ -8,6 +8,7 @@ export const fr: Text = {
   home: {
     talk: 'Commencer à parler',
     signs: '{count} signes',
+    oneSign: '1 signe',
     conversation: 'Avoir une conversation',
     talkHelp: 'Vous signez, et MySign le dit',
     conversationHelp: 'Vous signez, et vous lisez ce que dit l’autre personne',

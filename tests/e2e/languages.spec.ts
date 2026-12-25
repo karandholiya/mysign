@@ -31,6 +31,7 @@ test('choosing a language, and finding a sign in it', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Signs in Indian Sign Language' })).toBeVisible()
   await page.getByLabel('Search').fill('THANK')
   await expect(page.locator('.sign-list li')).toHaveText(['thank you'])
+  await expect(page.getByText('1 sign', { exact: true })).toBeVisible()
   await page.getByLabel('Search').fill('qqq')
   await expect(page.getByText('No sign found')).toBeVisible()
 

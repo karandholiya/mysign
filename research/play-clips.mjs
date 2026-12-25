@@ -4,8 +4,8 @@
 // Usage: node research/play-clips.mjs <folder with zips or videos> <language id> <clips.json>
 //   clips.json: [{ "name": "file name without .mp4", "word": "what is signed" }, ...]
 // The app must be running: npm run preview. The pictures are deleted afterwards.
-// Every video is played in a loop, and the first answer counts. To go faster, start it twice with
-// PORT=4189 PART=1/2 and PORT=4190 PART=2/2.
+// The person first keeps still for some seconds, until the app is ready. Then the first answer counts.
+// To go faster, start it twice with PORT=4189 PART=1/2 and PORT=4190 PART=2/2.
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -36,27 +36,32 @@ const server = await createServer({
 })
 await server.listen()
 const temporary = await mkdtemp(join(tmpdir(), 'mysign-'))
-const count = { 'says the right word': 0, 'says a wrong word': 0, 'asks, right word among them': 0, 'asks, right word missing': 0, 'no answer': 0 }
+const film = (index) => join(temporary, `${index}.mjpeg`)
+/** This many pictures without any movement. There are 30 per second. */
+const [BEFORE, AFTER] = [210, 30]
 
-// One browser turns all videos into films, so that the models load only once.
+// First, one browser turns all videos into films. It is closed before the app starts, to save memory.
 const maker = await chromium.launch({ channel: 'chrome' })
 const page = await maker.newPage()
 let body = null
 await page.route('**/clip', (route) => route.fulfill({ body, contentType: 'video/mp4' }))
 await page.goto(`http://localhost:${server.config.server.port}/research/track.html`)
 await page.waitForFunction(() => 'webcamPictures' in window)
-
-for (const { name, word } of clips) {
+for (const [index, { name }] of clips.entries()) {
   body = await videoOf(name)
   const { pictures, rest } = await page.evaluate((shoulders) => window.webcamPictures('/clip', shoulders), shoulders)
-  const handsDown = Array(30).fill(rest)
-  const film = [...handsDown, ...pictures, ...handsDown]
-  const file = join(temporary, 'camera.mjpeg')
-  await writeFile(file, Buffer.concat(film.map((picture) => Buffer.from(picture, 'base64'))))
+  const all = [...Array(BEFORE).fill(rest), ...pictures, ...Array(AFTER).fill(rest)]
+  await writeFile(film(index), Buffer.concat(all.map((picture) => Buffer.from(picture, 'base64'))))
+}
+await maker.close()
+await server.close()
+console.log(`${clips.length} films are ready`)
 
+const count = { 'says the right word': 0, 'says a wrong word': 0, 'asks, right word among them': 0, 'asks, right word missing': 0, 'no answer': 0 }
+for (const [index, { name, word }] of clips.entries()) {
   const browser = await chromium.launch({
     channel: 'chrome',
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${file}`],
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${film(index)}`],
   })
   const app = await browser.newPage({ permissions: ['camera'], viewport: { width: 1280, height: 900 }, locale: 'en-GB' })
   await app.addInitScript((id) => localStorage.setItem('mysign.sign-language', id), language)
@@ -71,7 +76,5 @@ for (const { name, word } of clips) {
   if (process.env.PICTURES) await app.screenshot({ path: join(process.env.PICTURES, `${name}.png`) })
   await browser.close()
 }
-await maker.close()
 await rm(temporary, { recursive: true })
-await server.close()
 console.log(JSON.stringify(count))
