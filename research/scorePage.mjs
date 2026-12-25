@@ -3,9 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
 
-/** `run(name, file, ...rest)` calls a function of score.ts on a file with tracked points. */
+/** `run(name, file, ...rest)` calls a function of score.ts on a file with tracked points, or on its bytes. */
 export async function openScorePage(port = 4183) {
-  const server = await createServer({ server: { port, strictPort: true, hmr: false }, logLevel: 'error' })
+  // Without `watch: null`, editing the app would reload the page in the middle of a long run.
+  const server = await createServer({
+    server: { port, strictPort: true, hmr: false, watch: null },
+    logLevel: 'error',
+  })
   await server.listen()
   const browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage()
@@ -19,7 +23,7 @@ export async function openScorePage(port = 4183) {
   return {
     page,
     async run(name, file, ...rest) {
-      current = await readFile(file)
+      current = typeof file === 'string' ? await readFile(file) : file
       return page.evaluate(([name, rest]) => window[name]('/current-clip', ...rest), [name, rest])
     },
     async close() {

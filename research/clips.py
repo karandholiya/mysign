@@ -1,13 +1,13 @@
-"""Reads the summaries of the clips, and splits them into fair parts for a test."""
+"""Reads the descriptions of the clips, and splits them into fair parts for a test."""
 import json, os
 import numpy as np
 
 
 def load(folder, sessions_file):
-    """Names, summaries (clip x as made or mirrored x 1152), signs and people."""
+    """Names, descriptions (clip x 1536 numbers), signs and people."""
     sessions = json.load(open(sessions_file, encoding="utf8"))
     names = sorted(n[:-4] for n in os.listdir(folder) if n.endswith(".f32") and n[:-4] in sessions)
-    data = [np.fromfile(os.path.join(folder, n + ".f32"), dtype="f4").reshape(2, -1) for n in names]
+    data = [np.fromfile(os.path.join(folder, n + ".f32"), dtype="f4") for n in names]
     keep = [i for i, d in enumerate(data) if np.isfinite(d).all()]
     names, data = [names[i] for i in keep], np.stack([data[i] for i in keep])
     signs = ["~".join(n.split("~")[:2]) for n in names]

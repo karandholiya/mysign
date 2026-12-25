@@ -5,9 +5,22 @@ import { useLanguage, useText } from '../i18n/LanguageContext'
 import type { Sign, SignLanguage } from '../languages/types'
 import type { Guess } from '../recognition/recogniser'
 import type { Speech } from '../speech/useSpeech'
+import { LargePhrase } from './LargePhrase'
 import { SignCamera } from './SignCamera'
 
 const spoken = (sign: Sign) => sign.say ?? sign.text
+
+interface Word {
+  sign: Sign
+  /** What else it could have been. */
+  others: Guess[]
+}
+
+/** The app asks this about a new sign, or about the last word when the person says it is wrong. */
+interface Doubt {
+  choices: Guess[]
+  replaces: boolean
+}
 
 interface Props {
   language: SignLanguage
@@ -18,30 +31,43 @@ interface Props {
 export function Signer({ language, speech }: Props) {
   const { text, language: shown } = useLanguage()
   const [voiceOn, setVoiceOn] = useState(true)
-  const [phrase, setPhrase] = useState<Sign[]>([])
-  /** The most likely signs, when the app is not sure and has to ask. */
-  const [choices, setChoices] = useState<Guess[]>([])
+  const [phrase, setPhrase] = useState<Word[]>([])
+  const [doubt, setDoubt] = useState<Doubt | null>(null)
+  const [large, setLarge] = useState(false)
 
-  const addSign = useCallback(
-    (sign: Sign) => {
-      setChoices([])
-      setPhrase((words) => [...words, sign])
-      if (voiceOn) speech.say(spoken(sign))
+  const addWord = useCallback(
+    (word: Word, replaces = false) => {
+      setDoubt(null)
+      setPhrase((words) => [...(replaces ? words.slice(0, -1) : words), word])
+      if (voiceOn) speech.say(spoken(word.sign))
     },
     [voiceOn, speech.say],
   )
   const onSign = (verdict: Verdict<Guess>) => {
-    if (verdict.sure) addSign(verdict.guess.sign)
-    else setChoices(verdict.choices)
+    if (verdict.sure) addWord({ sign: verdict.guess.sign, others: verdict.others })
+    else setDoubt({ choices: verdict.choices, replaces: false })
   }
+  const choose = useCallback(
+    (guess: Guess) => {
+      if (!doubt) return
+      const others = doubt.choices.filter((other) => other !== guess)
+      addWord({ sign: guess.sign, others }, doubt.replaces)
+    },
+    [doubt, addWord],
+  )
 
-  const undo = () => {
+  const undo = useCallback(() => {
     speech.stop()
+    setDoubt(null)
     setPhrase((words) => words.slice(0, -1))
-  }
+  }, [speech.stop])
+  const chooseNone = useCallback(() => {
+    if (doubt?.replaces) undo()
+    else setDoubt(null)
+  }, [doubt, undo])
   const clear = () => {
     speech.stop()
-    setChoices([])
+    setDoubt(null)
     setPhrase([])
   }
   const toggleVoice = () => {
@@ -50,8 +76,10 @@ export function Signer({ language, speech }: Props) {
   }
   const repeat = () => {
     speech.stop()
-    speech.say(phrase.map(spoken).join(', '))
+    speech.say(phrase.map(({ sign }) => spoken(sign)).join(', '))
   }
+
+  const others = phrase.at(-1)?.others ?? []
 
   return (
     <>
@@ -59,25 +87,31 @@ export function Signer({ language, speech }: Props) {
         <SignCamera language={language} onSign={onSign} />
 
         <section className="board" data-speaking={speech.speaking}>
-          {choices.length > 0 && (
-            <Question
-              choices={choices}
-              lang={language.speech}
-              onChoose={addSign}
-              onNone={() => setChoices([])}
-            />
+          {doubt && (
+            <Question {...doubt} lang={language.speech} onChoose={choose} onNone={chooseNone} />
           )}
           <p className="board__phrase" aria-live="polite" data-length={sizeOf(phrase)}>
-            {phrase.length === 0 && choices.length === 0 && (
+            {phrase.length === 0 && !doubt && (
               <span className="board__empty">{text.talk.empty}</span>
             )}
-            {phrase.map((sign, index) => (
+            {phrase.map(({ sign }, index) => (
               <span key={index} className="board__word" lang={language.speech}>
                 {sign.text}{' '}
               </span>
             ))}
           </p>
           <div className="board__sound">
+            {!doubt && others.length > 0 && (
+              <button
+                className="link board__wrong"
+                onClick={() => {
+                  speech.stop()
+                  setDoubt({ choices: others, replaces: true })
+                }}
+              >
+                {text.talk.wrongWord}
+              </button>
+            )}
             {speech.speaking && (
               <span className="board__speaking">
                 <SoundWaves /> {text.talk.speaking}
@@ -100,6 +134,13 @@ export function Signer({ language, speech }: Props) {
           >
             {text.talk.repeat}
           </button>
+          <button
+            className="button button--plain"
+            onClick={() => setLarge(true)}
+            disabled={phrase.length === 0}
+          >
+            {text.talk.showLarge}
+          </button>
           <button className="button button--plain" onClick={undo} disabled={phrase.length === 0}>
             {text.talk.undo}
           </button>
@@ -108,6 +149,13 @@ export function Signer({ language, speech }: Props) {
           </button>
         </div>
       </div>
+      {large && phrase.length > 0 && (
+        <LargePhrase
+          words={phrase.map(({ sign }) => sign.text)}
+          lang={language.speech}
+          onClose={() => setLarge(false)}
+        />
+      )}
       {speech.state === 'missing' && (
         <p className="alert">
           {text.talk.voiceMissing.replace(
@@ -120,16 +168,16 @@ export function Signer({ language, speech }: Props) {
   )
 }
 
-/** Shown when the app is not sure. It speaks only after the person has chosen. */
+/** Shown when the app is not sure, or was wrong. It speaks only after the person has chosen. */
 function Question({
   choices,
+  replaces,
   lang,
   onChoose,
   onNone,
-}: {
-  choices: Guess[]
+}: Doubt & {
   lang: string
-  onChoose: (sign: Sign) => void
+  onChoose: (guess: Guess) => void
   onNone: () => void
 }) {
   const text = useText()
@@ -138,7 +186,7 @@ function Question({
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
       const choice = choices[Number(event.key) - 1]
-      if (choice) onChoose(choice.sign)
+      if (choice) onChoose(choice)
       else if (event.key === 'Escape') onNone()
     }
     addEventListener('keydown', onKey)
@@ -148,12 +196,16 @@ function Question({
   return (
     <div className="question" role="group" aria-labelledby="question">
       <p id="question" className="question__title" role="status">
-        {lookAlikes(choices) ? text.talk.lookAlikes : text.talk.notSure}
+        {replaces
+          ? text.talk.whichWord
+          : lookAlikes(choices)
+            ? text.talk.lookAlikes
+            : text.talk.notSure}
       </p>
       <div className="question__choices">
-        {choices.map(({ sign }, index) => (
-          <button key={sign.text} className="choice" onClick={() => onChoose(sign)}>
-            <kbd>{index + 1}</kbd> <span lang={lang}>{sign.text}</span>
+        {choices.map((guess, index) => (
+          <button key={guess.sign.text} className="choice" onClick={() => onChoose(guess)}>
+            <kbd>{index + 1}</kbd> <span lang={lang}>{guess.sign.text}</span>
           </button>
         ))}
       </div>
@@ -165,8 +217,8 @@ function Question({
 }
 
 /** Long phrases get smaller letters, so that they still fit. */
-function sizeOf(phrase: Sign[]): 'short' | 'medium' | 'long' {
-  const letters = phrase.reduce((sum, { text }) => sum + text.length + 1, 0)
+function sizeOf(phrase: Word[]): 'short' | 'medium' | 'long' {
+  const letters = phrase.reduce((sum, { sign }) => sum + sign.text.length + 1, 0)
   return letters < 24 ? 'short' : letters < 60 ? 'medium' : 'long'
 }
 

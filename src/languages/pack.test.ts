@@ -7,11 +7,13 @@ const language: PackLanguage = {
   speech: 'fr-FR',
   limits: { score: 3.5, chance: 0.4 },
   credit: 'Made up for a test',
+  tested: { right: 0.8, top3: 0.95 },
   signs: [{ text: 'été' }, { text: 'he / she', say: 'he or she' }],
   layer: {
     squeeze: Float32Array.from({ length: 3 * SUMMARY_SIZE }, (_, i) => i / 7),
     middle: Float32Array.of(0.5, -2, 1),
-    directions: Float32Array.of(1, 0, 0, 0, 0, 1),
+    directions: Float32Array.of(1, 0, 0, 0, 0, 1, 0, 1, 0),
+    belongsTo: [0, 1, 1],
   },
 }
 
@@ -32,12 +34,19 @@ describe('language packs', () => {
     expect(() => readPack(file)).toThrow('damaged')
   })
 
+  it.each([[[0, 1, 2]], [[0, 0, 0]], [[0, 1, 0.5]], [[0, 1]]])('refuses directions that belong to %j', (belongsTo) => {
+    const file = writePack({ ...language, layer: { ...language.layer, belongsTo } })
+    expect(() => readPack(file)).toThrow()
+  })
+
   it.each([
     { id: '../secret' },
     { name: { en: 'Only English' } },
     { signs: [] },
     { signs: [{ text: 5 }, { text: 'two' }] },
     { limits: { score: 'high', chance: 0.4 } },
+    { tested: { right: 1.2, top3: 0.9 } },
+    { tested: null },
   ])('refuses the description %j', (change) => {
     const file = writePack({ ...language, ...change } as PackLanguage)
     expect(() => readPack(file)).toThrow()

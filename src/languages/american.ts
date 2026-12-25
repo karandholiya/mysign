@@ -11,6 +11,7 @@ export const american: SignLanguage = {
   id: 'american',
   name: { en: 'American Sign Language', fr: 'Langue des signes américaine' },
   credit: 'Model by hoyso48 (MIT). Recordings: PopSign ASL, Georgia Tech (CC BY 4.0).',
+  tested: { right: 0.932, top3: 0.986 },
   layer: null,
   speech: 'en-US',
   limits: { score: 7.6, chance: 0.5 },

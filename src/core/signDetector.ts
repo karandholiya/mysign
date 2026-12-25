@@ -23,12 +23,16 @@ export interface Detection {
   phase: Phase
   /** The images of a sign that has just ended. */
   sign: TrackedFrame[] | null
+  /** True when the hands were already up when the camera started: the beginning is missing. */
+  cutOff?: boolean
 }
 
 /** Finds where a sign starts (a hand goes up) and ends (the hands go down again). */
 export class SignDetector {
   private phase: Phase = 'waiting'
   private images: TrackedFrame[] = []
+  /** Time of the first image since the camera started, or since a long pause. */
+  private began: number | null = null
   private started = 0
   private lastUp = 0
   private lastSeenUp = 0
@@ -36,7 +40,11 @@ export class SignDetector {
   /** Give it every tracked image, in order. */
   add(image: TrackedFrame): Detection {
     const { time } = image
-    if (time - (this.images.at(-1)?.time ?? time) > BREAK_MS) this.reset()
+    if (time - (this.images.at(-1)?.time ?? time) > BREAK_MS) {
+      this.reset()
+      this.began = null
+    }
+    this.began ??= time
 
     const seenUp = isUp(image.leftHand?.[0], image) || isUp(image.rightHand?.[0], image)
     if (seenUp) this.lastSeenUp = time
@@ -63,7 +71,12 @@ export class SignDetector {
     const { phase, started, lastUp, images } = this
     this.reset()
     const isSign = phase === 'signing' && lastUp - started >= SHORTEST_MS
-    return { phase: 'waiting', sign: isSign ? images.filter(({ time }) => time <= lastUp) : null }
+    if (!isSign) return { phase: 'waiting', sign: null }
+    return {
+      phase: 'waiting',
+      sign: images.filter(({ time }) => time <= lastUp),
+      cutOff: images[0]!.time === this.began,
+    }
   }
 
   private reset(): void {

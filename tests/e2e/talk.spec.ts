@@ -1,6 +1,10 @@
-import { expect, test } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
 import { preview } from 'vite'
 import { pretendVoices, said, words } from './helpers'
+
+const accessibilityProblems = async (page: Page) =>
+  (await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)
 
 test('recognises a real signer, shows the word and says it', async ({ page }) => {
   await pretendVoices(page, [{ lang: 'en-US', localService: true }])
@@ -24,6 +28,30 @@ test('can undo, repeat and clear', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Clear' }).click()
   await expect(page.getByText('Make a sign. The word appears here.')).toBeVisible()
+})
+
+test('a wrong word can be changed, and the phrase can fill the screen', async ({ page }) => {
+  await pretendVoices(page, [{ lang: 'en-US', localService: true }])
+  await page.goto('/#/talk')
+  await expect(words(page)).toHaveCount(1, { timeout: 45_000 })
+  await page.getByRole('button', { name: 'Wrong word?' }).click()
+  const second = page.locator('.question .choice span').first()
+  expect(await accessibilityProblems(page)).toEqual([])
+  const other = (await second.textContent())!
+  await second.click()
+  await expect(words(page).first()).toHaveText(other)
+  expect(await said(page)).toContain(other)
+
+  await page.getByRole('button', { name: 'Show it large' }).click()
+  const large = page.getByRole('dialog', { name: 'Show it large' })
+  await expect(large).toContainText(other)
+  expect(await accessibilityProblems(page)).toEqual([])
+  await large.getByRole('button', { name: 'Turn around' }).click()
+  await expect(large.locator('.large__words')).toHaveCSS('rotate', '180deg')
+  await page.keyboard.press('Escape')
+  await expect(large).toBeHidden()
+  await page.getByRole('button', { name: 'Show it large' }).click() // opens again
+  await expect(large).toBeVisible()
 })
 
 test('never speaks with a voice that needs the internet', async ({ page }) => {

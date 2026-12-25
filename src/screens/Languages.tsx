@@ -1,6 +1,7 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { lookAlikeSigns } from '../core/lookAlikeSigns'
 import { search } from '../core/search'
+import { waysToSign } from '../core/waysToSign'
 import { useLanguage } from '../i18n/LanguageContext'
 import { writePack, type PackLanguage } from '../languages/pack'
 import { useSignLanguages } from '../languages/SignLanguages'
@@ -11,6 +12,7 @@ export function Languages() {
   const { text, language: shown } = useLanguage()
   const { all, added, current, choose, remove } = useSignLanguages()
   const words = text.languages
+  const percent = new Intl.NumberFormat(shown, { style: 'percent' })
 
   return (
     <main className="languages">
@@ -20,6 +22,13 @@ export function Languages() {
           <li key={language.id} className="card" data-current={language === current}>
             <h2>{language.name[shown]}</h2>
             <p>{text.home.signs.replace('{count}', String(language.signs.length))}</p>
+            {language.tested && (
+              <p>
+                {words.tested
+                  .replace('{right}', percent.format(language.tested.right))
+                  .replace('{top3}', percent.format(language.tested.top3))}
+              </p>
+            )}
             <p className="card__credit" lang="en">{language.credit}</p>
             <div className="card__actions">
               <button
@@ -97,6 +106,7 @@ function SignList({ language }: { language: SignLanguage }) {
   const [typed, setTyped] = useState('')
   const words = useMemo(() => language.signs.map((sign) => sign.text), [language])
   const twins = useMemo(() => (language.layer ? lookAlikeSigns(language.layer) : []), [language])
+  const ways = useMemo(() => language.layer && waysToSign(language.layer.belongsTo), [language])
   const found = search(words, typed, language.speech)
 
   return (
@@ -113,10 +123,15 @@ function SignList({ language }: { language: SignLanguage }) {
       </p>
       <ul lang={language.speech}>
         {found.map((word) => {
-          const twin = twins[words.indexOf(word)]
+          const index = words.indexOf(word)
+          const twin = twins[index]
+          const count = ways?.[index] ?? 1
           return (
             <li key={word}>
               {word}
+              {count > 1 && (
+                <small lang={shown}>{text.languages.ways.replace('{count}', String(count))}</small>
+              )}
               {typeof twin === 'number' && (
                 <small lang={shown}>
                   {text.languages.looksLike} <span lang={language.speech}>{words[twin]}</span>

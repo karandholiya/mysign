@@ -14,12 +14,17 @@ emergencies.**
 |---|---|
 | ![Choosing a sign language](docs/languages.png) | ![Test results](docs/test.png) |
 
+| Show it large, for the person opposite you |
+|---|
+| ![The word on the whole screen](docs/large.png) |
+
 The pictures show only the points that MySign follows, not the person.
 
 ## What it does
 
-- **Talk:** recognises 250 signs of American Sign Language and 262 signs of Indian Sign Language,
-  shows the word and speaks it, with undo and repeat
+- **Talk:** recognises 250 signs of American Sign Language, 262 signs of Indian Sign Language and 150 words
+  of French Belgian Sign Language (LSFB). It shows the word and speaks it. A wrong word can be changed with
+  one tap, and the words can fill the screen for the person opposite you
 - **Not sure:** shows the three most likely words and speaks only after you choose
 - **Conversation:** the other person's speech becomes large captions, on the device
 - **Sign languages:** choose, search the signs, and add other languages from a file
@@ -29,26 +34,28 @@ The pictures show only the points that MySign follows, not the person.
 
 ## Results
 
-Measured on 24 December 2026 with the app's own code, on real videos of people signing one word.
+Measured on 24 and 25 December 2026 with the app's own code, on recordings of real signers. Indian was tested on
+recording sessions that it had not learned from, and Belgian French on people that it had not learned from.
 
-| | American | Indian |
-|---|---|---|
-| Videos, signs | 365, 250 | 4,284, 262 |
-| People | 8 signers | 89 recording sessions |
-| Best guess is right | 93.2% | 84.2% |
-| Right word is in the top 3 | 98.6% | 94.3% |
-| Lowest and highest person or session | 80.3% and 100% | 54.2% and 100.0% |
+| | American | Indian | Belgian French |
+|---|---|---|---|
+| Clips, words | 365, 250 | 4,284, 262 | 2,554, 150 |
+| People | 8 signers | 89 recording sessions | 10 signers |
+| Best guess is right | 93.2% | 87.9% | 61.2% |
+| Right word is in the top 3 | 98.6% | 95.8% | 80.5% |
+| Lowest and highest person or session | 80.3% and 100% | 62.5% and 100% | 39.1% and 72.2% |
 
-The app does not always say its best guess. When it is not sure, it asks. With limits that were
-chosen on other people and other signs:
+The app does not always say its best guess. When it is not sure, it asks:
 
-| | American | Indian |
-|---|---|---|
-| Says the right word by itself | 68.8% | 43.9% |
-| Says a wrong word | 0.0% | 0.9% |
-| Asks, with the right word among the three | 29.9% | 49.8% |
-| Asks, but the right word is missing | 1.4% | 5.4% |
-| Speaks although the sign is unknown | 5.3% | 5.1% |
+| | American | Indian | Belgian French |
+|---|---|---|---|
+| Says the right word by itself | 68.8% | 46.6% | 23.0% |
+| Says a wrong word | 0.0% | 0.9% | 1.3% |
+| Asks, with the right word among the three | 29.9% | 48.7% | 56.5% |
+| Asks, but the right word is missing | 1.4% | 3.9% | 19.1% |
+| Speaks although the sign is unknown | 5.3% | 5.1% | 3.9% |
+
+Belgian French is harder because those signs were cut out of fast, natural conversations. See it as an experiment.
 
 Recognising a sign takes 37 ms (median, Core Ultra 5 225H). For Indian signs, the plan's first method, time
 warping with the nearest example, got 54.3% on the same videos.
@@ -60,13 +67,20 @@ warping with the nearest example, got 54.3% on the same videos.
 - **Expect lower results in daily use.** These are clean videos of one sign each. Nobody has tested the app
   with deaf signers in real conversations yet.
 - **Few people.** The Indian videos were made in one school in Chennai, and signs differ between
-  regions. The dataset does not say who signs, so one person may appear in several sessions.
+  regions. The dataset does not say who signs, so one person may appear in several sessions. A few settings were
+  chosen on the same videos, so the Indian results can be slightly too good.
+- **Belgian French is not the sign language of France (LSF).** The app adds the raising and lowering of the hands
+  to these clips by calculation, so real use can differ from the test.
 - **American:** learned from people who signed with one hand while holding a phone. We do not know
   whether the model was trained on some of the people in our test.
 - **Some signs look the same** to the app, for example “cold” and “winter”, “dress” and “clothing”, “man” and “male”.
 - **Captions** need a recent Chrome on a computer. The browser downloads the spoken language once. We have not
   measured their quality.
 - **Voice** needs a voice on the device that works offline. Otherwise words are only shown.
+
+- **Open exercises.** This project is also for learning. Eight small helper functions in `src/core/` are still to be
+  written, see [LEARN.md](LEARN.md). Until then, only their small extras are missing, for example the warning that two signs
+  look alike.
 
 ## Privacy
 
@@ -83,8 +97,9 @@ camera ─> MediaPipe: hands, body, face ─> start and end of a sign ─> sign 
                                                                           └─> layer of a language pack
 ```
 
-One model serves all languages. It turns a movement into 1152 numbers. A language pack is a small
-file (0.7 MB) that compares those numbers with the signs of one language.
+One model serves all languages. It turns a movement into 1152 numbers, and 384 more describe where the hands are
+and which shape they have. A language pack is a small file (1.2 to 1.5 MB) that compares those numbers with the signs
+of one language.
 
 | Folder | What is in it |
 |---|---|
@@ -127,6 +142,9 @@ can open on the Sign languages screen.
 - Indian signs: INCLUDE by Sridhar, Ganesan, Kumar and Khapra, signed by deaf students of St. Louis
   School for the Deaf, Chennai ([CC BY 4.0](https://zenodo.org/records/4010759)). MySign contains what was learned from the
   videos, not the videos
+- Belgian French signs: LSFB-ISOL by Fink, Frénay, Meurant and Cleve, University of Namur
+  ([CC BY-NC-SA 4.0](https://huggingface.co/datasets/ppoitier/lsfb-isol)). **The file `belgian-french.mysign` has the same
+  licence: no commercial use.** Everything else works without it
 - American test videos: PopSign ASL v1.0, Georgia Tech (CC BY 4.0)
 - Tracking: MediaPipe. Running the sign model: LiteRT.js. Both by Google (Apache 2.0)
 

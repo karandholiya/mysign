@@ -11,8 +11,8 @@ import json, os, struct, sys
 import numpy as np
 from clips import folds_of, load
 
-SHRINK = 0.3  # with few clips, trust the measured variation only partly
-SIZE = 128  # numbers in the small space
+SHRINK = 0.1  # with few clips, trust the measured variation only partly
+SIZE = 200  # numbers in the small space
 SHARPNESS = 12
 
 
@@ -45,11 +45,6 @@ def softmax(z):
     return z / z.sum(1, keepdims=True)
 
 
-def both_ways(data, y):
-    """Every clip as it was made, and mirrored."""
-    return np.concatenate([data[:, 0], data[:, 1]]), np.tile(y, 2)
-
-
 def fair_scores(data, y, folds, classes, use=None):
     """Scores of every clip, from a layer that never saw that person. `use` hides some signs."""
     use = np.ones(classes, bool) if use is None else use
@@ -57,9 +52,8 @@ def fair_scores(data, y, folds, classes, use=None):
     for fold in np.unique(folds):
         inside, outside = (folds != fold) & use[y], folds == fold
         present = np.unique(y[inside])
-        x, short = both_ways(data[inside], np.searchsorted(present, y[inside]))
-        layer = learn_layer(x, short, len(present))
-        scores[np.ix_(outside, present)] = compare(data[outside, 0], layer)
+        layer = learn_layer(data[inside], np.searchsorted(present, y[inside]), len(present))
+        scores[np.ix_(outside, present)] = compare(data[outside], layer)
     return scores
 
 
@@ -85,6 +79,19 @@ def choose_limits(best, chance, right, unknown_best, unknown_chance, allowed=0.0
                 options.append(((spoken & right).mean() - 3 * (spoken & ~right).mean(), score, least))
     _, score, least = max(options)
     return float(score), float(least)
+
+
+def write_pack(output, language, signs, layer, limits, belongs_to):
+    """The file that src/languages/pack.ts reads."""
+    squeeze, middle, directions = layer
+    description = {k: v for k, v in language.items() if k != "signs"}
+    description |= {"limits": limits, "signs": signs, "size": len(middle), "belongsTo": [int(b) for b in belongs_to]}
+    text = json.dumps(description, ensure_ascii=False).encode()
+    text += b" " * (-len(text) % 4)
+    with open(output, "wb") as file:
+        file.write(b"MYSIGN01" + struct.pack("<I", len(text)) + text)
+        for part in (squeeze.T, middle, directions):
+            file.write(part.astype("<f4").tobytes())
 
 
 def main():
@@ -143,24 +150,17 @@ def main():
     print("  mixed up most:", ", ".join(f"{k} ({v})" for k, v in sorted(confused.items(), key=lambda e: -e[1])[:20]))
 
     s, c = choose_limits(best, chance, right, ub, uc)
-    layer = learn_layer(*both_ways(data, y), classes)
-    phone = np.stack([np.fromfile(os.path.join(phone_folder, n), dtype="f4").reshape(2, -1)[0]
+    layer = learn_layer(data, y, classes)
+    phone = np.stack([np.fromfile(os.path.join(phone_folder, n), dtype="f4")
                       for n in sorted(os.listdir(phone_folder)) if n.endswith(".f32")])
     seen = compare(phone, layer)
     result["phoneSpoken"] = float(((seen.max(1) >= s) & (softmax(seen).max(1) >= c)).mean())
     print(f"  American signs filmed with a phone, spoken anyway: {100 * result['phoneSpoken']:.1f}% of {len(phone)}")
 
-    description = {k: v for k, v in language.items() if k != "signs"}
     limits = {"score": round(s, 2), "chance": round(c, 2)}
-    description |= {"limits": limits, "signs": signs, "size": SIZE}
     print("  limits:", limits)
-    text = json.dumps(description, ensure_ascii=False).encode()
-    text += b" " * (-len(text) % 4)
-    squeeze, middle, directions = layer
-    with open(output, "wb") as file:
-        file.write(b"MYSIGN01" + struct.pack("<I", len(text)) + text)
-        for part in (squeeze.T, middle, directions):
-            file.write(part.astype("<f4").tobytes())
+    language["tested"] = {"right": round(result["bestRight"], 3), "top3": round(result["top3"], 3)}
+    write_pack(output, language, signs, layer, limits, range(classes))
     if len(sys.argv) > 6:
         json.dump(result | {"limits": limits}, open(sys.argv[6], "w"), indent=1)
 

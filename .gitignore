@@ -4,7 +4,7 @@ dist/
 public/mediapipe/
 public/litert/
 public/signs/*
-!public/signs/indian.mysign
+!public/signs/*.mysign
 tests/assets/
 test-results/
 playwright-report/

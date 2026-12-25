@@ -3,8 +3,12 @@
 // It uses the code of the app. The share is higher than in reality: the pack has seen these clips.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { applyLayer } from '../src/core/layer.ts'
-import { readPack } from '../src/languages/pack.ts'
+import { createServer } from 'vite'
+
+const server = await createServer({ server: { middlewareMode: true, hmr: false }, logLevel: 'error' })
+const { applyLayer } = await server.ssrLoadModule('/src/core/layer.ts')
+const { readPack } = await server.ssrLoadModule('/src/languages/pack.ts')
+await server.close()
 
 const [, , packFile, folder, names = 'research/indian.json'] = process.argv
 const bytes = readFileSync(packFile)
@@ -16,8 +20,7 @@ for (const file of readdirSync(folder)) {
   const wanted = signs[file.split('~').slice(0, 2).join('~')]?.text
   if (!wanted) continue
   const data = readFileSync(join(folder, file))
-  // The first half is the clip as it was made, the second half is mirrored.
-  const summary = new Float32Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength / 2))
+  const summary = new Float32Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength))
   const scores = applyLayer(pack.layer, summary)
   if (pack.signs[scores.indexOf(Math.max(...scores))].text === wanted) right++
   total++

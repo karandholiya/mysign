@@ -1,4 +1,4 @@
-import type { Point, TrackedFrame } from '../src/core/types'
+import type { Point, TrackedFrame } from './types'
 
 /** Face points that change places when a face is mirrored. The other ones lie in the middle. */
 const PAIRS = [
@@ -13,6 +13,9 @@ const PAIRS = [
   [133, 362], [246, 466], [161, 388], [160, 387], [159, 386], [158, 385], [157, 384], [173, 398],
 ] as const
 
+/** Body points that change places: shoulders, elbows, wrists and so on. */
+const BODY_PAIRS = Array.from({ length: 11 }, (_, i) => [11 + 2 * i, 12 + 2 * i] as const)
+
 /** Shows the same sign as if the other hand had made it. */
 export function mirror(images: TrackedFrame[]): TrackedFrame[] {
   const flip = <P extends Point>(points: P[] | null) =>
@@ -20,6 +23,8 @@ export function mirror(images: TrackedFrame[]): TrackedFrame[] {
   return images.map((image) => {
     const face = flip(image.face)
     if (face) for (const [a, b] of PAIRS) [face[a], face[b]] = [face[b]!, face[a]!]
-    return { ...image, leftHand: flip(image.rightHand), rightHand: flip(image.leftHand), face }
+    const body = flip(image.body)
+    if (body) for (const [a, b] of BODY_PAIRS) [body[a], body[b]] = [body[b]!, body[a]!]
+    return { ...image, body, leftHand: flip(image.rightHand), rightHand: flip(image.leftHand), face }
   })
 }

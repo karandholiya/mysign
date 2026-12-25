@@ -7,7 +7,11 @@ const guess = (name: string, score: number, chance: number) => ({ name, score, c
 describe('judge', () => {
   it('is sure of a clear sign', () => {
     const girl = guess('girl', 9, 0.95)
-    expect(judge([girl, guess('boy', 2, 0.01)], limits)).toEqual({ sure: true, guess: girl })
+    expect(judge([girl, guess('boy', 2, 0.01)], limits)).toEqual({
+      sure: true,
+      guess: girl,
+      others: [guess('boy', 2, 0.01)],
+    })
   })
 
   it('asks when two signs look alike', () => {

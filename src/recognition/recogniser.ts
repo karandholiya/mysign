@@ -2,6 +2,7 @@ import { rankSigns } from '../core/chances'
 import { evenOut } from '../core/evenOut'
 import { applyLayer } from '../core/layer'
 import { toModelInput } from '../core/modelInput'
+import { busyHandRight, describeMovement } from '../core/movement'
 import type { TrackedFrame } from '../core/types'
 import type { Sign, SignLanguage } from '../languages/types'
 import { BackgroundWorker } from '../workers/BackgroundWorker'
@@ -55,12 +56,20 @@ export async function askModel(images: TrackedFrame[]): Promise<SignAnswer> {
   return (await worker.ask({ type: 'score', input }, [input.buffer])) as SignAnswer
 }
 
+/** All numbers that a language layer compares: the model's summary, then places and shapes of the hands. */
+export async function describeSign(images: TrackedFrame[]): Promise<Float32Array> {
+  const turned = busyHandRight(images)
+  const { summary } = await askModel(turned)
+  return Float32Array.from([...summary, ...describeMovement(turned)])
+}
+
 export async function loadRecogniser({ signs, layer }: SignLanguage): Promise<Recogniser> {
   await loadModel()
   return {
     async recognise(images) {
-      const answer = await askModel(images)
-      const scores = layer ? applyLayer(layer, answer.summary) : answer.scores
+      const scores = layer
+        ? applyLayer(layer, await describeSign(images))
+        : (await askModel(images)).scores
       return rankSigns(scores).map(({ index, ...guess }) => ({ sign: signs[index]!, ...guess }))
     },
   }

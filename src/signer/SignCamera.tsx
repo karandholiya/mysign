@@ -37,10 +37,10 @@ export function SignCamera({ language, onSign }: Props) {
   }
 
   const onTrack = ({ frame }: TrackingInfo) => {
-    const { phase, sign } = detector.current.add(frame)
+    const { phase, sign, cutOff } = detector.current.add(frame)
     setPhase(phase)
     setAdvice(distanceAdvice(frame.body))
-    if (sign) void recognise(sign)
+    if (sign && !cutOff) void recognise(sign)
   }
 
   const status = !recogniser || !phase ? 'loading' : thinking ? 'thinking' : phase

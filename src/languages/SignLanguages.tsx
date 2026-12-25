@@ -5,7 +5,7 @@ import { savedPacks } from './savedPacks'
 import type { SignLanguage } from './types'
 
 /** Packs that come with the app, in public/signs/. */
-const INCLUDED = ['indian.mysign']
+const INCLUDED = ['indian.mysign', 'belgian-french.mysign']
 const STORAGE_KEY = 'mysign.sign-language'
 
 interface SignLanguages {

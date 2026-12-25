@@ -36,6 +36,19 @@ Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
 Changes: the videos were turned into movement points, and only what was
 learned from them is in the app. The videos themselves are not included.
 
+BELGIAN FRENCH SIGN LANGUAGE PACK (LSFB)
+The file signs/belgian-french.mysign is licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0, like the dataset that it was learned
+from: https://creativecommons.org/licenses/by-nc-sa/4.0/
+You may not use this file commercially. The rest of the app works without it.
+Learned from LSFB-ISOL, University of Namur: J. Fink, B. Frenay, L. Meurant and
+A. Cleve, "LSFB-CONT and LSFB-ISOL: Two New Datasets for Vision-Based Sign
+Language Recognition", IJCNN 2021.
+https://huggingface.co/datasets/ppoitier/lsfb-isol
+https://www.corpus-lsfb.be/
+Changes: only the movement points were used, and only what was learned from them
+is in the app.
+
 TEST VIDEOS (not included in the app)
 PopSign ASL v1.0, Georgia Institute of Technology.
 Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/

@@ -18,6 +18,8 @@ export interface SignLanguage {
   /** The app only speaks when the model is at least this sure. Otherwise it asks. */
   limits: Limits
   signs: Sign[]
+  /** How often the right word came first, or among the first three, in a test with new recordings. */
+  tested?: { right: number; top3: number }
   /** Who made the recordings, and under which licence. */
   credit: string
   /** Turns the model's summary of a movement into scores. American has none: the model itself is American. */

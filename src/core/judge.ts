@@ -12,7 +12,10 @@ export const CHOICES = 3
 
 type Measured = Pick<Ranked, 'chance' | 'score'>
 
-export type Verdict<Guess> = { sure: true; guess: Guess } | { sure: false; choices: Guess[] }
+export type Verdict<Guess> =
+  /** `others` are the next best guesses, in case this one is wrong. */
+  | { sure: true; guess: Guess; others: Guess[] }
+  | { sure: false; choices: Guess[] }
 
 /**
  * Decides whether to speak or to ask. The model always has a "best" sign, even for a
@@ -21,7 +24,7 @@ export type Verdict<Guess> = { sure: true; guess: Guess } | { sure: false; choic
 export function judge<Guess extends Measured>(guesses: Guess[], limits: Limits): Verdict<Guess> {
   const [best] = guesses
   if (best && best.score >= limits.score && best.chance >= limits.chance) {
-    return { sure: true, guess: best }
+    return { sure: true, guess: best, others: guesses.slice(1, 1 + CHOICES) }
   }
   return { sure: false, choices: guesses.slice(0, CHOICES) }
 }

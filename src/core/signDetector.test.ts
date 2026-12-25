@@ -14,6 +14,7 @@ function run(images: TrackedFrame[]) {
   return {
     phases: results.map(({ phase }) => phase),
     signs: results.flatMap(({ sign }) => (sign ? [sign] : [])),
+    cutOff: results.flatMap(({ sign, cutOff }) => (sign ? [cutOff] : [])),
   }
 }
 const lengthOf = (sign: TrackedFrame[]) => sign.at(-1)!.time - sign[0]!.time
@@ -32,6 +33,19 @@ describe('SignDetector', () => {
     expect(phases[0]).toBe('waiting')
     expect(phases).toContain('signing')
     expect(phases.at(-1)).toBe('waiting')
+  })
+
+  it('knows when it missed the beginning of a sign', () => {
+    const { cutOff } = run([
+      ...testImages(0, 800, UP), // the hands are up when the camera starts
+      ...testImages(800, 1600, DOWN),
+      ...testImages(1600, 2400, UP),
+      ...testImages(2400, 3200, DOWN),
+      // Then the tab was hidden for a while, and the hands are up when it comes back.
+      ...testImages(9000, 9800, UP),
+      ...testImages(9800, 10600, DOWN),
+    ])
+    expect(cutOff).toEqual([true, false, true])
   })
 
   it('finds two signs with the hands down in between', () => {

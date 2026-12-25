@@ -218,6 +218,8 @@ real videos ─> tracking ─> American model ─> summary (1152 numbers) ─> I
 4,284, once  (stage 1)   (not changed)    of the movement           (0.7 MB)
 ```
 
+This section describes the first version. Stage 10 improved it.
+
 | File | Job |
 |---|---|
 | `src/core/layer.ts` | Compares a movement with every sign of the language |
@@ -299,10 +301,80 @@ One weakness remains and I say so: the same person may have come back in other c
 
 **3. You did not use a neural network for the last step. Why?**
 With 16 examples per sign, a large new network would mostly learn them by heart. This method has few
-choices to get wrong. I also tried to add the raw hand positions to the summary. On 3,192 clips that
-raised the right answers from 84.2% to 87.3%, but the app could speak by itself only a little more often
-(41.9% to 45.7%). It needs a second path through the code and larger packs, so I left it out for
-now. It is the first thing I would try next.
+choices to get wrong. In stage 5, with 15,000 clips, further training did help: 3 points more.
+
+## Stage 5: Belgian French signs
+
+### What we built
+
+150 French words from LSFB, the sign language of French-speaking Belgium. **This is not LSF, the sign
+language of France.** They are related, but many signs differ. For LSF, we found no free dataset with enough people.
+
+| File | Job |
+|---|---|
+| `research/lsfb.py` | Reads the dataset and brings its points into our format |
+| `research/raise.ts` | Adds hands that come up before a sign and go down after it |
+| `research/make_lsfb_pack.py` | Chooses the words, learns the layer and tests it |
+| `src/core/layer.ts` | Now allows several signs for one word |
+
+### Why we did it this way
+
+**No video needed.** The dataset already contains MediaPipe points. Only the nose was missing, and it can be
+calculated from the eyes and lips.
+
+**Real conversations are hard.** The Indian videos show one clear sign at a time. These signs were cut out of
+conversations: they last about a quarter of a second, and each one blends into the next. With all 416 words, the
+best guess was right in only 37.4%. So the app gets the 150 words that it knows best. Everyday words had a small
+advantage, but "merci" was still left out: the app would have recognised it only once in five times.
+
+**Learn from what the app will see.** In a conversation the hands stay up. In our app they come up before every sign
+and go down after it. So we added that movement to the clips, with a different speed each time. Tested on
+clips with this movement, that raised the right answers from 52.8% to 64.0%.
+
+**One word, several signs.** People sign some words in different ways. Each way has its own place in the
+layer, and the word gets the score of the best one.
+
+### What we measured
+
+Three groups of people, and nobody is in two of them: 69 to learn from, 20 to choose words and limits, and
+10 for the final test, which I ran once. The final version also learned from the second group.
+
+| 2,554 clips of 10 new people | Result |
+|---|---|
+| Best guess is right | 61.2% |
+| Right word is in the top 3 | 80.5% |
+| Lowest and highest person | 39.1% and 72.2% |
+| Says the right word by itself | 23.0% |
+| Says a wrong word | 1.3% |
+| Asks, with the right word among the three | 56.5% |
+| Asks, but the right word is missing | 19.1% |
+| Speaks although the word is unknown | 3.9% |
+
+The raising and lowering of the hands was calculated, not filmed. So these numbers are a good sign, but not yet proof.
+
+### Your turn: `waysToSign`
+
+Open `src/core/waysToSign.ts`. The Languages screen uses it to show "2 ways to sign it".
+
+1. Make an empty list: `const ways: number[] = []`.
+2. Go through `belongsTo` with a `for (const word of ...)` loop.
+3. Add 1 to `ways[word]`. The first time it is still empty, so use `(ways[word] ?? 0) + 1`.
+4. Return `ways`. In `waysToSign.test.ts`, change `describe.skip` to `describe` and run `npm test`.
+
+### Interview questions
+
+**1. Why three groups of people, and not two?**
+If I choose the words and limits with the same people that I report on, I choose what happens to work for
+them. The third group was not used for any choice, so its result is honest.
+
+**2. Your test data was good, but the app would have failed. Why?**
+The clips did not look like what the app sees. The hands were already up. This is called a domain gap. I found it by
+comparing how the clips and the app cut a sign, and closed it by changing the clips, not the test result.
+
+**3. What does the licence of a dataset mean for the app?**
+LSFB is CC BY-NC-SA 4.0: give credit, no commercial use, and share under the same licence. So this language pack has
+that licence too, while the code stays MIT. Because every language is a separate file, someone who wants to
+sell the app can simply leave this one out.
 
 ## Stage 6: Conversation
 
@@ -384,10 +456,10 @@ as a file and add a file that somebody else made.
 ### Why we did it this way
 
 **A new language without new code.** The large model stays the same for every language. That is why a
-pack is 0.7 MB instead of 11 MB, and why a school or a deaf association could make its own.
+pack is about 1.4 MB instead of 11 MB, and why a school or a deaf association could make its own.
 
 **Text and numbers in one file.** The description is JSON, easy to read and extend. The layer is
-180,000 numbers. As text they would be about four times larger and slower to read.
+360,000 numbers. As text they would be about four times larger and slower to read.
 
 **Never trust a file.** A pack can come from anyone. We check the first bytes, the sizes, every
 number and every text before we use it. A pack contains data only, never code.
@@ -415,7 +487,7 @@ finite, are texts short and really text? React shows texts as text, so a sign na
 nothing. The tests include damaged and made-up files.
 
 **3. What happens when the shared model changes?**
-Old packs would no longer fit, because the 1152 numbers would mean something else. The file starts
+Old packs would no longer fit, because the numbers would mean something else. The file starts
 with `MYSIGN01`. With a new model that becomes 02, and the app can refuse an old pack with a clear message
 instead of giving wrong answers.
 
@@ -497,3 +569,58 @@ that are spoken or signed carry a `lang` attribute, so a screen reader pronounce
 **3. What would you do next?**
 Test with deaf signers before anything else. Then more languages from datasets with a clear licence, and whole
 sentences, which need a different kind of model, because sign languages have their own grammar.
+
+## Stage 10: Better recognition and everyday use
+
+### What we built
+
+The app now also looks at where the hands are and which shape they have. On the same 4,284 Indian
+videos, tested in the same way:
+
+| Indian signs | Stage 4 | Now |
+|---|---|---|
+| Best guess is right | 84.2% | 87.9% |
+| Right word is in the top 3 | 94.3% | 95.8% |
+| Says the right word by itself | 43.9% | 46.6% |
+| Says a wrong word | 0.9% | 0.9% |
+| Speaks for an American sign, which it should not know | 7.4% | 4.1% |
+
+On the Talk screen, **Wrong word?** shows the next best words, and **Show it large** fills the screen
+for the person opposite you. The words can be turned around when the phone lies on a table.
+
+| File | Job |
+|---|---|
+| `src/core/movement.ts` | Describes places and shapes of both hands with 384 numbers |
+| `src/core/mirror.ts` | Turns a sign around, as if the other hand had made it |
+| `src/signer/LargePhrase.tsx` | The full-screen words |
+
+### Why we did it this way
+
+**The model has blind spots.** It learned from people who signed with one hand while holding a phone.
+Many Indian signs need two hands. So we add our own description: at 12 moments, for both hands, the place of the wrist
+seen from the shoulders, and the place of seven finger points seen from the wrist. Distances count in shoulder widths,
+so it does not matter where you stand.
+
+**Turning instead of learning twice.** First we showed the layer every sign twice, the second time mirrored.
+With places of the hands that made it worse: the right hand was sometimes left, and the layer had to
+allow for both. Now the app turns a sign around when the left hand does most of the work. In the test, clips
+where the left hand did more got 86.7%, the others 88.1%.
+
+**One mistake should cost one click.** Even a good model is wrong sometimes. Before, you had to undo and sign
+again. Now the right word is usually one tap away.
+
+### Interview questions
+
+**1. How did you decide what to improve?**
+I changed one thing at a time and ran the same fair test. Only what helped stayed in. What did not help:
+looking at the model's earlier steps, mixing in the nearest example, and a second look at the mirrored sign.
+
+**2. You tried many settings on the same videos. What is the danger?**
+Then I choose what fits these videos, not what works best in general, and the result looks a little too good.
+I tried about 20 settings. The best one got 88.3%, but it trusted the few videos more. I took a more
+careful one. For French, I went further: one group of people for choosing, and another for the final test.
+
+**3. Research and app both describe movements. How do you keep them the same?**
+There is only one version of that code, in TypeScript. The research opens the app's own code in a browser and saves
+what it calculates. A second version in Python would slowly become different, and nobody would notice
+why the app is worse than the test.

@@ -66,5 +66,5 @@ export default defineConfig({
     }),
   ],
   worker: { format: 'es' },
-  test: { include: ['src/**/*.test.ts'], testTimeout: 30_000 },
+  test: { include: ['{src,research}/**/*.test.ts'], testTimeout: 30_000 },
 })

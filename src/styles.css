@@ -87,8 +87,9 @@ a.link { align-self: flex-start; display: inline-flex; align-items: center; padd
 .talk__status { display: flex; align-items: center; justify-content: center; min-height: 68px; padding: 8px 16px; font-size: 1.2rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
 .talk__camera[data-status='signing'] { background: var(--sun); box-shadow: 0 0 0 6px var(--sun); }
 .talk__camera[data-status='too-long'] { background: #fdebe4; color: #6e1a07; box-shadow: 0 0 0 6px var(--warn); }
-.talk__actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.talk__actions .button { flex: 1 1 auto; }
+.talk__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.talk__actions .button { padding-inline: 12px; }
+.talk__actions > :only-child { grid-column: 1 / -1; }
 
 .board { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 280px; padding: clamp(20px, 3vw, 36px); border-radius: var(--radius); background: var(--plum); color: #fff; }
 .board[data-speaking='true'] { outline: 8px solid var(--sun); }
@@ -150,6 +151,16 @@ h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
 .board__sound { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; font-size: 1.2rem; font-weight: 700; color: var(--sun); }
 .board__speaking { display: inline-flex; align-items: center; gap: 14px; font-size: 1.3rem; }
 .board__voice { margin-left: auto; color: #fff; }
+.board__wrong { color: #fff; }
+
+.large { width: 100%; max-width: none; height: 100%; max-height: none; padding: clamp(20px, 4vw, 48px); border: 0; background: var(--plum); color: var(--sun); }
+.large[open] { display: flex; flex-direction: column; gap: 24px; }
+.large__words { flex: 1; display: grid; place-content: center; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; text-align: center; overflow-wrap: anywhere; }
+.large__words[data-turned='true'] { rotate: 180deg; }
+.large__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.large .button--plain { color: #fff; box-shadow: inset 0 0 0 3px #fff; }
+.large .button--plain:hover:not(:disabled) { background: var(--plum-bright); }
+.large :focus-visible { outline-color: #fff; }
 .board :focus-visible { outline-color: #fff; }
 .waves { display: inline-flex; align-items: center; gap: 5px; height: 32px; }
 .waves span { width: 7px; height: 100%; border-radius: 4px; background: currentColor; animation: wave 0.7s ease-in-out infinite alternate; }

@@ -1,0 +1,1409 @@
+{
+ "id": "belgian-french",
+ "name": {
+  "en": "French Belgian Sign Language (LSFB)",
+  "fr": "Langue des signes de Belgique francophone (LSFB)"
+ },
+ "speech": "fr-FR",
+ "credit": "Recordings: LSFB corpus, University of Namur (LSFB-ISOL dataset). Not for commercial use: CC BY-NC-SA 4.0. Learned on top of the American model by hoyso48 (MIT).",
+ "signs": {
+  "1": {
+   "text": "1"
+  },
+  "10": {
+   "text": "10"
+  },
+  "2": {
+   "text": "2"
+  },
+  "20": {
+   "text": "20"
+  },
+  "3": {
+   "text": "3"
+  },
+  "4": {
+   "text": "4"
+  },
+  "5": {
+   "text": "5"
+  },
+  "a-cote": {
+   "text": "à côté"
+  },
+  "abandonner": {
+   "text": "abandonner"
+  },
+  "accepter.2m": {
+   "text": "accepter"
+  },
+  "accord": {
+   "text": "d’accord"
+  },
+  "acheter": {
+   "text": "acheter"
+  },
+  "adapter": {
+   "text": "adapter"
+  },
+  "adorer": {
+   "text": "adorer"
+  },
+  "age": {
+   "text": "âge"
+  },
+  "agrandir": {
+   "text": "agrandir"
+  },
+  "agreable": {
+   "text": "agréable"
+  },
+  "aider": {
+   "text": "aider"
+  },
+  "aimer": {
+   "text": "aimer"
+  },
+  "aimer-neg": {
+   "text": "ne pas aimer"
+  },
+  "air": {
+   "text": "air"
+  },
+  "ajouter": {
+   "text": "ajouter"
+  },
+  "aller": {
+   "text": "aller"
+  },
+  "alors": {
+   "text": "alors"
+  },
+  "amerique": {
+   "text": "Amérique"
+  },
+  "ami": {
+   "text": "ami"
+  },
+  "an": {
+   "text": "année"
+  },
+  "annee": {
+   "text": "année"
+  },
+  "apparaitre": {
+   "text": "apparaître"
+  },
+  "appareil.auditif": {
+   "text": "appareil auditif"
+  },
+  "appeler": {
+   "text": "appeler"
+  },
+  "apprendre": {
+   "text": "apprendre"
+  },
+  "apprendre.enseigner": {
+   "text": "apprendre"
+  },
+  "apres": {
+   "text": "après"
+  },
+  "apres.1": {
+   "text": "après"
+  },
+  "apres.fichier": {
+   "text": "après"
+  },
+  "arbre": {
+   "text": "arbre"
+  },
+  "argent": {
+   "text": "argent"
+  },
+  "arriver": {
+   "text": "arriver"
+  },
+  "association": {
+   "text": "association"
+  },
+  "attendre": {
+   "text": "attendre"
+  },
+  "attendre.stop": {
+   "text": "attendre"
+  },
+  "attention": {
+   "text": "attention"
+  },
+  "attention.1": {
+   "text": "attention"
+  },
+  "attirer": {
+   "text": "attirer"
+  },
+  "au-bout": {
+   "text": "au bout"
+  },
+  "aucun": {
+   "text": "aucun"
+  },
+  "aujourd-hui": {
+   "text": "aujourd’hui"
+  },
+  "aussi": {
+   "text": "aussi"
+  },
+  "automatique": {
+   "text": "automatique"
+  },
+  "autre": {
+   "text": "autre"
+  },
+  "autre.a-cote": {
+   "text": "autre"
+  },
+  "autre.different": {
+   "text": "autre"
+  },
+  "autre.entre": {
+   "text": "autre"
+  },
+  "autre.part": {
+   "text": "autre"
+  },
+  "autrefois": {
+   "text": "autrefois"
+  },
+  "avancer": {
+   "text": "avancer"
+  },
+  "avant": {
+   "text": "avant"
+  },
+  "avant.metre": {
+   "text": "avant"
+  },
+  "avec": {
+   "text": "avec"
+  },
+  "avec.a": {
+   "text": "avec"
+  },
+  "avoir": {
+   "text": "avoir"
+  },
+  "avoir-neg": {
+   "text": "ne pas avoir"
+  },
+  "beaucoup": {
+   "text": "beaucoup"
+  },
+  "beaucoup.f": {
+   "text": "beaucoup"
+  },
+  "belgique": {
+   "text": "Belgique"
+  },
+  "belle": {
+   "text": "beau"
+  },
+  "belle.fleur": {
+   "text": "beau"
+  },
+  "besoin": {
+   "text": "besoin"
+  },
+  "besoin.aimer": {
+   "text": "besoin"
+  },
+  "bien": {
+   "text": "bien"
+  },
+  "bien.papier": {
+   "text": "bien"
+  },
+  "bizarre": {
+   "text": "bizarre"
+  },
+  "blague.p": {
+   "text": "blague"
+  },
+  "blanc": {
+   "text": "blanc"
+  },
+  "boire": {
+   "text": "boire"
+  },
+  "bois": {
+   "text": "bois"
+  },
+  "bon": {
+   "text": "bon"
+  },
+  "bonjour": {
+   "text": "bonjour"
+  },
+  "bruxelles": {
+   "text": "Bruxelles"
+  },
+  "c-est-tout": {
+   "text": "c’est tout"
+  },
+  "ca-veut-dire": {
+   "text": "ça veut dire"
+  },
+  "calme": {
+   "text": "calme"
+  },
+  "camera": {
+   "text": "caméra"
+  },
+  "caractere": {
+   "text": "caractère"
+  },
+  "carre": {
+   "text": "carré"
+  },
+  "chance": {
+   "text": "chance"
+  },
+  "changer.devenir": {
+   "text": "changer"
+  },
+  "changer.devenirt": {
+   "text": "changer"
+  },
+  "chaque": {
+   "text": "chaque"
+  },
+  "chaud": {
+   "text": "chaud"
+  },
+  "chef": {
+   "text": "chef"
+  },
+  "chercher": {
+   "text": "chercher"
+  },
+  "chien": {
+   "text": "chien"
+  },
+  "chien.queue": {
+   "text": "chien"
+  },
+  "choisir": {
+   "text": "choisir"
+  },
+  "clair": {
+   "text": "clair"
+  },
+  "clair.5": {
+   "text": "clair"
+  },
+  "clavier": {
+   "text": "clavier"
+  },
+  "combien": {
+   "text": "combien"
+  },
+  "comique": {
+   "text": "comique"
+  },
+  "comme-ca": {
+   "text": "comme ça"
+  },
+  "commencer": {
+   "text": "commencer"
+  },
+  "comment": {
+   "text": "comment"
+  },
+  "communication": {
+   "text": "communication"
+  },
+  "comparer": {
+   "text": "comparer"
+  },
+  "comprendre": {
+   "text": "comprendre"
+  },
+  "confuse": {
+   "text": "confus"
+  },
+  "connaitre": {
+   "text": "connaître"
+  },
+  "consequence": {
+   "text": "conséquence"
+  },
+  "contact": {
+   "text": "contact"
+  },
+  "content": {
+   "text": "content"
+  },
+  "convaincre": {
+   "text": "convaincre"
+  },
+  "convenir": {
+   "text": "convenir"
+  },
+  "copier": {
+   "text": "copier"
+  },
+  "corps": {
+   "text": "corps"
+  },
+  "couleur": {
+   "text": "couleur"
+  },
+  "couper": {
+   "text": "couper"
+  },
+  "couple": {
+   "text": "couple"
+  },
+  "cours": {
+   "text": "cours"
+  },
+  "court": {
+   "text": "court"
+  },
+  "croire": {
+   "text": "croire"
+  },
+  "cuisine": {
+   "text": "cuisine"
+  },
+  "culture": {
+   "text": "culture"
+  },
+  "dans": {
+   "text": "dans"
+  },
+  "date": {
+   "text": "date"
+  },
+  "decider": {
+   "text": "décider"
+  },
+  "dehors": {
+   "text": "dehors"
+  },
+  "deja": {
+   "text": "déjà"
+  },
+  "demander": {
+   "text": "demander"
+  },
+  "demenager": {
+   "text": "déménager"
+  },
+  "depart": {
+   "text": "départ"
+  },
+  "depend": {
+   "text": "ça dépend"
+  },
+  "deplacer": {
+   "text": "déplacer"
+  },
+  "depuis.longtemps": {
+   "text": "depuis longtemps"
+  },
+  "desole": {
+   "text": "désolé"
+  },
+  "dessiner": {
+   "text": "dessiner"
+  },
+  "devenir": {
+   "text": "devenir"
+  },
+  "different": {
+   "text": "différent"
+  },
+  "difficile": {
+   "text": "difficile"
+  },
+  "diffuser": {
+   "text": "diffuser"
+  },
+  "diminuer": {
+   "text": "diminuer"
+  },
+  "dire": {
+   "text": "dire"
+  },
+  "direct": {
+   "text": "direct"
+  },
+  "discuter": {
+   "text": "discuter"
+  },
+  "disparaitre": {
+   "text": "disparaître"
+  },
+  "divers": {
+   "text": "divers"
+  },
+  "dommage": {
+   "text": "dommage"
+  },
+  "donner": {
+   "text": "donner"
+  },
+  "dormir": {
+   "text": "dormir"
+  },
+  "doucement": {
+   "text": "doucement"
+  },
+  "dur": {
+   "text": "dur"
+  },
+  "eau": {
+   "text": "eau"
+  },
+  "echanger": {
+   "text": "échanger"
+  },
+  "ecole": {
+   "text": "école"
+  },
+  "ecrire": {
+   "text": "écrire"
+  },
+  "egal": {
+   "text": "égal"
+  },
+  "encore": {
+   "text": "encore"
+  },
+  "encourager": {
+   "text": "encourager"
+  },
+  "endroit": {
+   "text": "endroit"
+  },
+  "enerver.stress": {
+   "text": "énerver"
+  },
+  "enfant": {
+   "text": "enfant"
+  },
+  "engager": {
+   "text": "engager"
+  },
+  "ensemble": {
+   "text": "ensemble"
+  },
+  "entendant": {
+   "text": "entendant"
+  },
+  "entendre": {
+   "text": "entendre"
+  },
+  "entrer": {
+   "text": "entrer"
+  },
+  "envie": {
+   "text": "envie"
+  },
+  "environ": {
+   "text": "environ"
+  },
+  "equipe": {
+   "text": "équipe"
+  },
+  "essayer": {
+   "text": "essayer"
+  },
+  "etonner.coeur": {
+   "text": "étonner"
+  },
+  "euro": {
+   "text": "euro"
+  },
+  "evident": {
+   "text": "évident"
+  },
+  "evolution": {
+   "text": "évolution"
+  },
+  "exemple": {
+   "text": "exemple"
+  },
+  "expliquer": {
+   "text": "expliquer"
+  },
+  "expression-faciale": {
+   "text": "expression du visage"
+  },
+  "exprimer": {
+   "text": "exprimer"
+  },
+  "facebook": {
+   "text": "Facebook"
+  },
+  "facher": {
+   "text": "fâcher"
+  },
+  "facile": {
+   "text": "facile"
+  },
+  "facile.10": {
+   "text": "facile"
+  },
+  "faire": {
+   "text": "faire"
+  },
+  "faire.master": {
+   "text": "faire"
+  },
+  "falloir": {
+   "text": "il faut"
+  },
+  "famille": {
+   "text": "famille"
+  },
+  "famille.coeur": {
+   "text": "famille"
+  },
+  "fatiguer": {
+   "text": "fatigué"
+  },
+  "faux": {
+   "text": "faux"
+  },
+  "femme": {
+   "text": "femme"
+  },
+  "fenetre": {
+   "text": "fenêtre"
+  },
+  "fete": {
+   "text": "fête"
+  },
+  "fil": {
+   "text": "fil"
+  },
+  "fille": {
+   "text": "fille"
+  },
+  "fils": {
+   "text": "fils"
+  },
+  "finir": {
+   "text": "finir"
+  },
+  "flamand": {
+   "text": "flamand"
+  },
+  "fois": {
+   "text": "fois"
+  },
+  "fonder": {
+   "text": "fonder"
+  },
+  "formation": {
+   "text": "formation"
+  },
+  "fort": {
+   "text": "fort"
+  },
+  "foyer": {
+   "text": "foyer"
+  },
+  "francais": {
+   "text": "français"
+  },
+  "france": {
+   "text": "France"
+  },
+  "frere": {
+   "text": "frère"
+  },
+  "froid": {
+   "text": "froid"
+  },
+  "fumer": {
+   "text": "fumer"
+  },
+  "futur": {
+   "text": "futur"
+  },
+  "gagner": {
+   "text": "gagner"
+  },
+  "garcon": {
+   "text": "garçon"
+  },
+  "garder": {
+   "text": "garder"
+  },
+  "general": {
+   "text": "général"
+  },
+  "generation": {
+   "text": "génération"
+  },
+  "grand.hauteur": {
+   "text": "grand"
+  },
+  "grand.largeur": {
+   "text": "grand"
+  },
+  "grave": {
+   "text": "grave"
+  },
+  "grenouille.sauter": {
+   "text": "grenouille"
+  },
+  "habitude": {
+   "text": "habitude"
+  },
+  "hesiter": {
+   "text": "hésiter"
+  },
+  "heure": {
+   "text": "heure"
+  },
+  "histoire": {
+   "text": "histoire"
+  },
+  "homme": {
+   "text": "homme"
+  },
+  "humain": {
+   "text": "humain"
+  },
+  "ici": {
+   "text": "ici"
+  },
+  "idee": {
+   "text": "idée"
+  },
+  "image": {
+   "text": "image"
+  },
+  "imaginer.nuage": {
+   "text": "imaginer"
+  },
+  "imbecile": {
+   "text": "imbécile"
+  },
+  "implant": {
+   "text": "implant"
+  },
+  "important": {
+   "text": "important"
+  },
+  "impossible": {
+   "text": "impossible"
+  },
+  "impossible.menton": {
+   "text": "impossible"
+  },
+  "incapable": {
+   "text": "incapable"
+  },
+  "influence": {
+   "text": "influence"
+  },
+  "informer": {
+   "text": "informer"
+  },
+  "integration.transport": {
+   "text": "intégration"
+  },
+  "interdire": {
+   "text": "interdire"
+  },
+  "interessant": {
+   "text": "intéressant"
+  },
+  "international.internet": {
+   "text": "international"
+  },
+  "interprete": {
+   "text": "interprète"
+  },
+  "inventer": {
+   "text": "inventer"
+  },
+  "jamais": {
+   "text": "jamais"
+  },
+  "jaune": {
+   "text": "jaune"
+  },
+  "jeter": {
+   "text": "jeter"
+  },
+  "jeunes": {
+   "text": "jeune"
+  },
+  "jouer": {
+   "text": "jouer"
+  },
+  "jour": {
+   "text": "jour"
+  },
+  "journal": {
+   "text": "journal"
+  },
+  "jusque": {
+   "text": "jusque"
+  },
+  "jusque.mnt": {
+   "text": "jusque"
+  },
+  "juste": {
+   "text": "juste"
+  },
+  "juste.f": {
+   "text": "juste"
+  },
+  "laisser": {
+   "text": "laisser"
+  },
+  "langue.l": {
+   "text": "langue"
+  },
+  "libre": {
+   "text": "libre"
+  },
+  "liege": {
+   "text": "Liège"
+  },
+  "lien": {
+   "text": "lien"
+  },
+  "lire": {
+   "text": "lire"
+  },
+  "liste.5": {
+   "text": "liste"
+  },
+  "livre": {
+   "text": "livre"
+  },
+  "loin": {
+   "text": "loin"
+  },
+  "long": {
+   "text": "long"
+  },
+  "longtemps": {
+   "text": "longtemps"
+  },
+  "lourd": {
+   "text": "lourd"
+  },
+  "machine": {
+   "text": "machine"
+  },
+  "madame": {
+   "text": "madame"
+  },
+  "main": {
+   "text": "main"
+  },
+  "mais": {
+   "text": "mais"
+  },
+  "maison": {
+   "text": "maison"
+  },
+  "maladroit": {
+   "text": "maladroit"
+  },
+  "maman": {
+   "text": "maman"
+  },
+  "manger": {
+   "text": "manger"
+  },
+  "manquer": {
+   "text": "manquer"
+  },
+  "marcher": {
+   "text": "marcher"
+  },
+  "marcher.pied": {
+   "text": "marcher"
+  },
+  "mariage": {
+   "text": "mariage"
+  },
+  "matin": {
+   "text": "matin"
+  },
+  "mauvais": {
+   "text": "mauvais"
+  },
+  "melanger": {
+   "text": "mélanger"
+  },
+  "meme.y": {
+   "text": "même"
+  },
+  "merci": {
+   "text": "merci"
+  },
+  "mieux": {
+   "text": "mieux"
+  },
+  "ministre": {
+   "text": "ministre"
+  },
+  "moi-meme": {
+   "text": "moi-même"
+  },
+  "moins": {
+   "text": "moins"
+  },
+  "moitie": {
+   "text": "moitié"
+  },
+  "monde": {
+   "text": "monde"
+  },
+  "monde.boule": {
+   "text": "monde"
+  },
+  "monsieur": {
+   "text": "monsieur"
+  },
+  "montrer": {
+   "text": "montrer"
+  },
+  "mort.deceder": {
+   "text": "mort"
+  },
+  "mot": {
+   "text": "mot"
+  },
+  "moto": {
+   "text": "moto"
+  },
+  "namur": {
+   "text": "Namur"
+  },
+  "nature": {
+   "text": "nature"
+  },
+  "niveau.haut": {
+   "text": "niveau"
+  },
+  "noir": {
+   "text": "noir"
+  },
+  "nom": {
+   "text": "nom"
+  },
+  "non": {
+   "text": "non"
+  },
+  "non.n": {
+   "text": "non"
+  },
+  "normal": {
+   "text": "normal"
+  },
+  "normal.n": {
+   "text": "normal"
+  },
+  "nouveau.flash": {
+   "text": "nouveau"
+  },
+  "nul.a": {
+   "text": "nul"
+  },
+  "objectif": {
+   "text": "objectif"
+  },
+  "obliger.devoir": {
+   "text": "obligé"
+  },
+  "oiseau": {
+   "text": "oiseau"
+  },
+  "ok": {
+   "text": "OK"
+  },
+  "ordinateur": {
+   "text": "ordinateur"
+  },
+  "origine": {
+   "text": "origine"
+  },
+  "ou": {
+   "text": "ou"
+  },
+  "ou-lieu": {
+   "text": "où"
+  },
+  "ou.ou": {
+   "text": "ou"
+  },
+  "oublier": {
+   "text": "oublier"
+  },
+  "oui": {
+   "text": "oui"
+  },
+  "ouvrir": {
+   "text": "ouvrir"
+  },
+  "papa": {
+   "text": "papa"
+  },
+  "papier.p": {
+   "text": "papier"
+  },
+  "parce-que": {
+   "text": "parce que"
+  },
+  "parents": {
+   "text": "parents"
+  },
+  "parler": {
+   "text": "parler"
+  },
+  "parler-longtemps": {
+   "text": "parler longtemps"
+  },
+  "parler.logopedie": {
+   "text": "parler"
+  },
+  "partir": {
+   "text": "partir"
+  },
+  "partir.b": {
+   "text": "partir"
+  },
+  "pas": {
+   "text": "pas"
+  },
+  "pas.menton": {
+   "text": "pas"
+  },
+  "passer.apres": {
+   "text": "passer"
+  },
+  "passer.traverser": {
+   "text": "passer"
+  },
+  "patience": {
+   "text": "patience"
+  },
+  "payer": {
+   "text": "payer"
+  },
+  "pays": {
+   "text": "pays"
+  },
+  "peindre": {
+   "text": "peindre"
+  },
+  "penser": {
+   "text": "penser"
+  },
+  "perdre": {
+   "text": "perdre"
+  },
+  "personne": {
+   "text": "personne"
+  },
+  "personne.moi": {
+   "text": "personne"
+  },
+  "petit": {
+   "text": "petit"
+  },
+  "peu": {
+   "text": "peu"
+  },
+  "peu.bille": {
+   "text": "peu"
+  },
+  "peu.petit": {
+   "text": "peu"
+  },
+  "peut-etre": {
+   "text": "peut-être"
+  },
+  "photo": {
+   "text": "photo"
+  },
+  "phrase": {
+   "text": "phrase"
+  },
+  "pierre": {
+   "text": "pierre"
+  },
+  "pleurer": {
+   "text": "pleurer"
+  },
+  "plus": {
+   "text": "plus"
+  },
+  "plusieurs": {
+   "text": "plusieurs"
+  },
+  "positive": {
+   "text": "positif"
+  },
+  "possible": {
+   "text": "possible"
+  },
+  "pour": {
+   "text": "pour"
+  },
+  "pour-ca": {
+   "text": "pour ça"
+  },
+  "pourquoi": {
+   "text": "pourquoi"
+  },
+  "pourquoi.b": {
+   "text": "pourquoi"
+  },
+  "pouvoir.p": {
+   "text": "pouvoir"
+  },
+  "pouvoir.permis": {
+   "text": "pouvoir"
+  },
+  "preciser": {
+   "text": "préciser"
+  },
+  "preferer": {
+   "text": "préférer"
+  },
+  "prendre": {
+   "text": "prendre"
+  },
+  "pres": {
+   "text": "près"
+  },
+  "prevenir": {
+   "text": "prévenir"
+  },
+  "probleme": {
+   "text": "problème"
+  },
+  "professeur.w": {
+   "text": "professeur"
+  },
+  "progresser": {
+   "text": "progresser"
+  },
+  "publicite": {
+   "text": "publicité"
+  },
+  "quand-meme": {
+   "text": "quand même"
+  },
+  "quand.1": {
+   "text": "quand"
+  },
+  "question": {
+   "text": "question"
+  },
+  "qui": {
+   "text": "qui"
+  },
+  "quoditien": {
+   "text": "quotidien"
+  },
+  "quoi": {
+   "text": "quoi"
+  },
+  "rappeler.r": {
+   "text": "rappeler"
+  },
+  "recommencer": {
+   "text": "recommencer"
+  },
+  "reflechir": {
+   "text": "réfléchir"
+  },
+  "regarder": {
+   "text": "regarder"
+  },
+  "regarder.1": {
+   "text": "regarder"
+  },
+  "regarder.8": {
+   "text": "regarder"
+  },
+  "rejoindre": {
+   "text": "rejoindre"
+  },
+  "relation": {
+   "text": "relation"
+  },
+  "remarquer": {
+   "text": "remarquer"
+  },
+  "rembourser": {
+   "text": "rembourser"
+  },
+  "rencontrer": {
+   "text": "rencontrer"
+  },
+  "repondre": {
+   "text": "répondre"
+  },
+  "reserver.sentir": {
+   "text": "réserver"
+  },
+  "respect": {
+   "text": "respect"
+  },
+  "reste": {
+   "text": "reste"
+  },
+  "rester": {
+   "text": "rester"
+  },
+  "retard": {
+   "text": "retard"
+  },
+  "retour": {
+   "text": "retour"
+  },
+  "reussir": {
+   "text": "réussir"
+  },
+  "riche": {
+   "text": "riche"
+  },
+  "rien": {
+   "text": "rien"
+  },
+  "rien.magie": {
+   "text": "rien"
+  },
+  "rire": {
+   "text": "rire"
+  },
+  "rouge": {
+   "text": "rouge"
+  },
+  "rue": {
+   "text": "rue"
+  },
+  "sauter": {
+   "text": "sauter"
+  },
+  "savoir": {
+   "text": "savoir"
+  },
+  "savoir-neg": {
+   "text": "ne pas savoir"
+  },
+  "savoir-pas.stop": {
+   "text": "ne pas savoir"
+  },
+  "sentiment": {
+   "text": "sentiment"
+  },
+  "sentir": {
+   "text": "sentir"
+  },
+  "separer": {
+   "text": "séparer"
+  },
+  "seule": {
+   "text": "seul"
+  },
+  "si": {
+   "text": "si"
+  },
+  "silence": {
+   "text": "silence"
+  },
+  "simple": {
+   "text": "simple"
+  },
+  "situation": {
+   "text": "situation"
+  },
+  "sociale": {
+   "text": "social"
+  },
+  "soeur": {
+   "text": "sœur"
+  },
+  "sortir": {
+   "text": "sortir"
+  },
+  "souple": {
+   "text": "souple"
+  },
+  "sourd": {
+   "text": "sourd"
+  },
+  "sourd.2": {
+   "text": "sourd"
+  },
+  "sous-titres": {
+   "text": "sous-titres"
+  },
+  "souvenir": {
+   "text": "souvenir"
+  },
+  "souvent": {
+   "text": "souvent"
+  },
+  "special": {
+   "text": "spécial"
+  },
+  "sport": {
+   "text": "sport"
+  },
+  "suivant": {
+   "text": "suivant"
+  },
+  "suivre": {
+   "text": "suivre"
+  },
+  "sur": {
+   "text": "sur"
+  },
+  "sur.dessus": {
+   "text": "sur"
+  },
+  "tant-pis": {
+   "text": "tant pis"
+  },
+  "technique": {
+   "text": "technique"
+  },
+  "telephone": {
+   "text": "téléphone"
+  },
+  "television": {
+   "text": "télévision"
+  },
+  "terminer": {
+   "text": "terminer"
+  },
+  "terrible": {
+   "text": "terrible"
+  },
+  "titre": {
+   "text": "titre"
+  },
+  "tomber": {
+   "text": "tomber"
+  },
+  "toujours": {
+   "text": "toujours"
+  },
+  "tourner-droite": {
+   "text": "tourner à droite"
+  },
+  "tourner-gauche": {
+   "text": "tourner à gauche"
+  },
+  "tout": {
+   "text": "tout"
+  },
+  "tout.f": {
+   "text": "tout"
+  },
+  "traduction": {
+   "text": "traduction"
+  },
+  "train": {
+   "text": "train"
+  },
+  "transformer": {
+   "text": "transformer"
+  },
+  "travail": {
+   "text": "travail"
+  },
+  "travail.actif": {
+   "text": "travail"
+  },
+  "triste": {
+   "text": "triste"
+  },
+  "tromper": {
+   "text": "se tromper"
+  },
+  "trouver": {
+   "text": "trouver"
+  },
+  "utile": {
+   "text": "utile"
+  },
+  "vacances": {
+   "text": "vacances"
+  },
+  "vache": {
+   "text": "vache"
+  },
+  "venir": {
+   "text": "venir"
+  },
+  "venir.ba": {
+   "text": "venir"
+  },
+  "vent": {
+   "text": "vent"
+  },
+  "vert": {
+   "text": "vert"
+  },
+  "vetement": {
+   "text": "vêtement"
+  },
+  "vie": {
+   "text": "vie"
+  },
+  "village": {
+   "text": "village"
+  },
+  "visage": {
+   "text": "visage"
+  },
+  "visuelle": {
+   "text": "visuel"
+  },
+  "vite": {
+   "text": "vite"
+  },
+  "vite.vitesse": {
+   "text": "vite"
+  },
+  "voila": {
+   "text": "voilà"
+  },
+  "voir": {
+   "text": "voir"
+  },
+  "voiture": {
+   "text": "voiture"
+  },
+  "voix": {
+   "text": "voix"
+  },
+  "vouloir": {
+   "text": "vouloir"
+  },
+  "vrai": {
+   "text": "vrai"
+  },
+  "wow": {
+   "text": "wow"
+  }
+ }
+}

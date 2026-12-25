@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { SUMMARY_SIZE, writePack } from '../../src/languages/pack'
 import { words } from './helpers'
 
@@ -15,14 +15,19 @@ const small = Buffer.from(
       squeeze: new Float32Array(SUMMARY_SIZE).fill(1),
       middle: Float32Array.of(0),
       directions: Float32Array.of(1),
+      belongsTo: [0],
     },
   }),
 )
 
+const card = (page: Page, name: string) =>
+  page.locator('.card').filter({ has: page.getByRole('heading', { name }) })
+
 test('choosing a language, and finding a sign in it', async ({ page }) => {
   await page.goto('/#/languages')
   await expect(page.getByRole('heading', { name: 'Signs in American Sign Language' })).toBeVisible()
-  await page.getByRole('button', { name: 'Use this language' }).click()
+  await expect(card(page, 'Indian Sign Language')).toContainText('first guess right 88%')
+  await card(page, 'Indian Sign Language').getByRole('button', { name: 'Use this language' }).click()
   await expect(page.getByRole('heading', { name: 'Signs in Indian Sign Language' })).toBeVisible()
   await page.getByLabel('Search').fill('THANK')
   await expect(page.locator('.sign-list li')).toHaveText(['thank you'])
@@ -34,14 +39,16 @@ test('choosing a language, and finding a sign in it', async ({ page }) => {
   await expect(page.locator('.home__language')).toContainText('Indian Sign Language')
 })
 
-test('recognises movements with the Indian language pack', async ({ page }) => {
-  await page.goto('/#/languages')
-  await page.getByRole('button', { name: 'Use this language' }).click()
-  await page.goto('/#/talk')
-  await expect(page.getByRole('heading', { name: 'Indian Sign Language' })).toBeVisible()
-  // The person in the test video makes an American sign, so either answer is fine here.
-  await expect(words(page).or(page.locator('.choice')).first()).toBeVisible({ timeout: 60_000 })
-})
+for (const name of ['Indian Sign Language', 'French Belgian Sign Language']) {
+  test(`recognises movements with the language pack: ${name}`, async ({ page }) => {
+    await page.goto('/#/languages')
+    await card(page, name).getByRole('button', { name: 'Use this language' }).click()
+    await page.goto('/#/talk')
+    await expect(page.getByRole('heading', { name })).toBeVisible()
+    // The person in the test video makes an American sign, so either answer is fine here.
+    await expect(words(page).or(page.locator('.choice')).first()).toBeVisible({ timeout: 60_000 })
+  })
+}
 
 test('adding a language from a file, using it and removing it', async ({ page }) => {
   await page.goto('/#/languages')
@@ -61,7 +68,7 @@ test('adding a language from a file, using it and removing it', async ({ page })
 test('a saved pack is a real pack, and wrong files are refused', async ({ page }) => {
   await page.goto('/#/languages')
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Save as a file' }).click()
+  await card(page, 'Indian Sign Language').getByRole('button', { name: 'Save as a file' }).click()
   const file = await download
   expect(file.suggestedFilename()).toBe('indian.mysign')
   const input = page.getByLabel('Choose a .mysign file')
