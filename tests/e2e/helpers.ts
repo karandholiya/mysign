@@ -22,3 +22,20 @@ export async function pretendVoices(page: Page, voices: { lang: string; localSer
 }
 export const said = (page: Page) => page.evaluate(() => (window as unknown as { said: string[] }).said)
 export const words = (page: Page) => page.locator('.board__word')
+
+/** Loses some of the messages to the graphics chip, as if it had stopped without an error. */
+export async function stopGraphics(page: Page, after: 'at the start' | 'later') {
+  await page.addInitScript((after) => {
+    const send = Worker.prototype.postMessage
+    const graphics = new WeakSet<Worker>()
+    let images = 0
+    Worker.prototype.postMessage = function (this: Worker, data: any, ...rest: any[]) {
+      if (data?.message?.processor === 'GPU') {
+        graphics.add(this)
+        if (after === 'at the start') return
+      }
+      if (graphics.has(this) && data?.message?.type === 'detect' && ++images > 20) return
+      return (send as Function).call(this, data, ...rest)
+    }
+  }, after)
+}

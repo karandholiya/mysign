@@ -14,6 +14,8 @@ type Picture = HTMLVideoElement | ImageBitmap
 export interface Tracker {
   /** Where the hands are being tracked at the moment. */
   readonly processor: Processor
+  /** False in the first seconds, when images can still get lost. */
+  readonly settled: boolean
   /** `time` is when the picture was taken, in milliseconds. */
   track(picture: Picture, time?: number): Promise<TrackedFrame>
 }
@@ -51,9 +53,19 @@ async function createTracker(useGraphics: boolean): Promise<Tracker> {
     }
   }
 
+  /** Without this, "Try again" would get the same broken models. */
+  const giveUp = (error: unknown): never => {
+    for (const model of [hands, body, face]) model.stop()
+    shared = null
+    throw error
+  }
+
   return {
     get processor() {
       return hands.processor
+    },
+    get settled() {
+      return hands.settled
     },
     async track(picture, time = performance.now()) {
       const aspect =
@@ -71,7 +83,7 @@ async function createTracker(useGraphics: boolean): Promise<Tracker> {
       const [foundHands, bodyPoints] = await Promise.all([
         hands.detect(handImage),
         body.detect(bodyImage),
-      ])
+      ]).catch(giveUp)
       return {
         time,
         aspect,

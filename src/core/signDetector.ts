@@ -8,7 +8,8 @@ const LEAD_IN_MS = 250
 const DOWN_MS = 400
 /** The body model may stand in for a lost hand, but not for longer than this. */
 const LOST_HAND_MS = 800
-const SHORTEST_MS = 300
+/** Quick signers show their hand for only 200 ms. At 100 ms, the test videos got signs that were none. */
+const SHORTEST_MS = 150
 const LONGEST_MS = 6000
 /** After a pause like this (a hidden tab, for example) we start again. */
 const BREAK_MS = 1000

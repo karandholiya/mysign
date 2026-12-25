@@ -4,7 +4,7 @@
 // Usage: node research/play-clips.mjs <folder with zips or videos> <language id> <clips.json>
 //   clips.json: [{ "name": "file name without .mp4", "word": "what is signed" }, ...]
 // The app must be running: npm run preview. The pictures are deleted afterwards.
-// The person first keeps still for some seconds, until the app is ready. Then the first answer counts.
+// The person first keeps still for 12 seconds, until the app says "Ready". Then the first answer counts.
 // To go faster, start it twice with PORT=4189 PART=1/2 and PORT=4190 PART=2/2.
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -38,7 +38,7 @@ await server.listen()
 const temporary = await mkdtemp(join(tmpdir(), 'mysign-'))
 const film = (index) => join(temporary, `${index}.mjpeg`)
 /** This many pictures without any movement. There are 30 per second. */
-const [BEFORE, AFTER] = [210, 30]
+const [BEFORE, AFTER] = [360, 30]
 
 // First, one browser turns all videos into films. It is closed before the app starts, to save memory.
 const maker = await chromium.launch({ channel: 'chrome' })
@@ -67,7 +67,9 @@ for (const [index, { name, word }] of clips.entries()) {
   await app.addInitScript((id) => localStorage.setItem('mysign.sign-language', id), language)
   await app.goto('http://localhost:4173/#/talk')
   const answer = app.locator('.board__word, .choice > span')
-  await answer.first().waitFor({ timeout: 45_000 }).catch(() => {})
+  await answer.first().waitFor({ timeout: 45_000 }).catch((error) => {
+    if (error.name !== 'TimeoutError') throw error // the browser has stopped, so this is no result
+  })
   const asked = (await app.locator('.choice').count()) > 0
   const words = (await answer.allInnerTexts()).map((text) => text.trim())
   const right = words.includes(word)

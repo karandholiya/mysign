@@ -31,15 +31,15 @@ function cutLikeTheApp(images: TrackedFrame[]): TrackedFrame[][] {
 
 /**
  * What a slower device would have seen: only every second or third image.
- * The words are the best guesses for the longest movement.
+ * The words are the best guesses for the longest movement. No words when the app finds no movement.
  */
 async function scoreSlower(address: string, every: number[]) {
   const recogniser = await loadRecogniser(american)
   const images = unpackClip(await (await fetch(address)).arrayBuffer())
   const answers: string[][] = []
   for (const step of every) {
-    const sign = longestCut(images.filter((_, index) => index % step === 0))
-    answers.push((await recogniser.recognise(sign)).slice(0, 3).map(({ sign }) => sign.text))
+    const [sign] = cutLikeTheApp(images.filter((_, index) => index % step === 0)).toSorted(longestFirst)
+    answers.push(sign ? (await recogniser.recognise(sign)).slice(0, 3).map(({ sign }) => sign.text) : [])
   }
   return answers
 }
@@ -68,7 +68,7 @@ async function scoreClip(address: string) {
 async function sureness(address: string) {
   const recogniser = await loadRecogniser(american)
   const images = unpackClip(await (await fetch(address)).arrayBuffer())
-  const cut = cutLikeTheApp(images).toSorted((a, b) => b.length - a.length)[0]
+  const [cut] = cutLikeTheApp(images).toSorted(longestFirst)
   if (!cut) return null
   const guesses = await recogniser.recognise(cut)
   const [first, second] = [guesses[0]!, guesses[1]!]
@@ -89,8 +89,8 @@ async function summarise(address: string) {
   return { found: cutLikeTheApp(images).length, summary: [...(await describeSign(longestCut(images)))] }
 }
 
-const longestCut = (images: TrackedFrame[]) =>
-  cutLikeTheApp(images).toSorted((a, b) => b.length - a.length)[0] ?? images
+const longestFirst = (a: TrackedFrame[], b: TrackedFrame[]) => b.length - a.length
+const longestCut = (images: TrackedFrame[]) => cutLikeTheApp(images).toSorted(longestFirst)[0] ?? images
 
 /**
  * The same for many clips that follow each other in one file. These clips start and end with the

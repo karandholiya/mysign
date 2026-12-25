@@ -10,6 +10,8 @@ export interface TrackingInfo {
   frame: TrackedFrame
   speed: Speed
   processor: Processor
+  /** False in the first seconds, when images can still get lost. */
+  settled: boolean
 }
 
 type Status = 'starting' | 'running' | 'model-failed' | CameraProblem
@@ -92,7 +94,8 @@ export function CameraView({ onTrack }: { onTrack: (info: TrackingInfo) => void 
               canvas.height = video.videoHeight
             }
             drawFrame(canvas, frame)
-            onTrackRef.current({ frame, speed, processor: tracker.processor })
+            const { processor, settled } = tracker
+            onTrackRef.current({ frame, speed, processor, settled })
           } catch (error) {
             fail('model-failed', error)
           } finally {

@@ -21,8 +21,10 @@ const RIGHT_WRIST = 16
 // All limits are in shoulder widths, so it does not matter how far away the person is.
 /** A hand this close to a wrist of the body belongs to that arm. */
 const NEAR = 0.5
-/** A circle around the nose. A real hand does not fit in it: the wrist sticks out. */
+/** A circle around the nose. A real hand mostly does not fit in it: the wrist sticks out. */
 const FACE = 0.5
+/** For a real hand in this circle, the body model sees a raised wrist nearby, but not exactly there. */
+const NEAR_FACE = 0.9
 /** Below this difference the wrists are too close together to tell apart. */
 const MIN_GAP = 0.15
 
@@ -41,7 +43,7 @@ export function assignHands(
 ): AssignedHands {
   const distance = body && measureFrom(body, aspect)
   const [first, second] = hands
-    .filter((hand) => !distance || !isFace(hand, distance))
+    .filter((hand, _, all) => !distance || !isFace(hand, all, distance))
     .sort((a, b) => b.score - a.score)
   if (!first) return { leftHand: null, rightHand: null }
 
@@ -67,10 +69,17 @@ const isNearWrist = ({ points }: DetectedHand, { leftWrist, rightWrist }: Distan
 
 /**
  * The hand model can take a face for a hand. The app would then wait forever for this hand
- * to go down. We notice it because the "hand" lies in the face while both arms are elsewhere.
+ * to go down. We notice it because the "hand" lies in the face while both arms are elsewhere,
+ * or while the raised arm belongs to another hand.
  */
-const isFace = (hand: DetectedHand, distance: Distance) =>
-  !isNearWrist(hand, distance) && hand.points.every((point) => distance.nose(point) < FACE)
+function isFace(hand: DetectedHand, all: DetectedHand[], distance: Distance): boolean {
+  if (isNearWrist(hand, distance)) return false
+  if (!hand.points.every((point) => distance.nose(point) < FACE)) return false
+  const freeArms = [distance.leftWrist, distance.rightWrist].filter(
+    (from) => !all.some((other) => from(other.points[0]!) < NEAR),
+  )
+  return !freeArms.some((from) => from(hand.points[0]!) < NEAR_FACE)
+}
 
 /** Works also when one arm hangs down, out of the picture: the body model guesses where it is. */
 function decideFromWrists(

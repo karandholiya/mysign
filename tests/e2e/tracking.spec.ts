@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { preview } from 'vite'
+import { stopGraphics } from './helpers'
 
 const part = (page: Page, name: string) => page.locator('.part', { hasText: name })
 
@@ -93,28 +94,29 @@ test('works in French and by keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Vérification de la caméra' })).toBeVisible()
 })
 
-/** Loses some of the messages to the graphics chip, as if it had stopped without an error. */
-async function stopGraphics(page: Page, after: 'at the start' | 'later') {
-  await page.addInitScript((after) => {
-    const send = Worker.prototype.postMessage
-    const graphics = new WeakSet<Worker>()
-    let images = 0
-    Worker.prototype.postMessage = function (this: Worker, data: any, ...rest: any[]) {
-      if (data?.message?.processor === 'GPU') {
-        graphics.add(this)
-        if (after === 'at the start') return
-      }
-      if (graphics.has(this) && data?.message?.type === 'detect' && ++images > 20) return
-      return (send as Function).call(this, data, ...rest)
-    }
-  }, after)
-}
-
 test('works when the graphics chip never gets ready', async ({ page }) => {
   await stopGraphics(page, 'at the start')
   await page.goto('/#/camera')
   await expectTracking(page)
   await expect(page.getByTestId('speed')).toContainText('CPU')
+})
+
+test('tells you when a model stops, and starts again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage
+    const bodies = new WeakSet<Worker>()
+    let images = 0
+    Worker.prototype.postMessage = function (this: Worker, data: any, ...rest: any[]) {
+      if (data?.message?.model === 'body') bodies.add(this)
+      // One lost image is enough: the app waits for its answer.
+      if (bodies.has(this) && data?.message?.type === 'detect' && ++images === 20) return
+      return (send as Function).call(this, data, ...rest)
+    }
+  })
+  await page.goto('/#/camera')
+  await expect(page.getByText('Tracking your movements does not work right now.')).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expectTracking(page)
 })
 
 test('moves to the graphics chip, and back when it stops', async ({ page }) => {

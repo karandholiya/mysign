@@ -11,7 +11,7 @@ import { loadRecogniser, type Guess, type Recogniser } from '../recognition/reco
 import { CameraView, type TrackingInfo } from '../tracking/CameraView'
 
 /**
- * Images per second. Below this, signs get lost. With 7.5, 88.5% of the American signs were
+ * Images per second. Below this, signs get lost. With 7.5, 88.2% of the American signs were
  * still right, and we did not test less.
  */
 const TOO_SLOW = 7
@@ -32,9 +32,12 @@ export function SignCamera({ language, onSign }: Props) {
   /** Null until the camera and the trackers have started. */
   const [phase, setPhase] = useState<Phase | null>(null)
   const [hint, setHint] = useState<Hint>(null)
+  const [settled, setSettled] = useState(false)
   /** True after a sign with a hand outside the picture, until the next sign. */
   const [outside, setOutside] = useState(false)
   const [thinking, setThinking] = useState(false)
+  /** True when the model could not judge the last sign. */
+  const [broken, setBroken] = useState(false)
   const { recogniser, failed, retry } = useRecogniser(language)
   const detector = useRef(new SignDetector())
   const hints = useRef(new Steady<Hint>(null, HINT_AFTER_MS))
@@ -44,35 +47,39 @@ export function SignCamera({ language, onSign }: Props) {
     setThinking(true)
     try {
       onSign(judge(await recogniser.recognise(images), language.limits))
+      setBroken(false)
     } catch (error) {
       console.error(error)
+      setBroken(true)
     } finally {
       setThinking(false)
     }
   }
 
-  const onTrack = ({ frame, speed }: TrackingInfo) => {
+  const onTrack = ({ frame, speed, settled }: TrackingInfo) => {
+    setSettled(settled)
     const { phase, sign, cutOff } = detector.current.add(frame)
     setPhase(phase)
     if (sign) setOutside(leftThePicture(sign))
     if (sign && !cutOff) void recognise(sign)
 
-    // While the signs are still loading, every device is slow.
-    const isSlow = recogniser !== null && speed.fps < TOO_SLOW
+    // While things are still loading, every device is slow.
+    const isSlow = recogniser !== null && settled && speed.fps < TOO_SLOW
     const distance = distanceAdvice(frame)
     setHint(hints.current.add(frame.time, isSlow ? 'slow' : distance === 'good' ? null : distance))
   }
 
   const status = !recogniser || !phase ? 'loading' : thinking ? 'thinking' : phase
-  const message = status !== 'waiting' ? status : (hint ?? (outside ? 'outside' : 'waiting'))
+  const advice = hint ?? (outside ? 'outside' : 'waiting')
+  const message = status !== 'waiting' ? status : settled ? advice : 'settling'
 
   return (
     <div className="talk__camera" data-status={status}>
       <CameraView onTrack={onTrack} />
-      {failed ? (
+      {failed || broken ? (
         <p className="talk__status" role="alert">
           {text.talk.failed}
-          <button className="link" onClick={retry}>
+          <button className="link" onClick={failed ? retry : () => setBroken(false)}>
             {text.camera.retry}
           </button>
         </p>

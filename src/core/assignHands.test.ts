@@ -94,5 +94,13 @@ describe('assignHands', () => {
       const touching = hand(0.45, 0.72, 'Right', 0.9, 0.3)
       expect(assignHands([touching], armsDown, 1.33).rightHand).toBe(touching.points)
     })
+
+    it('is not mixed up with a hand in front of the face, when the body model is not exact', () => {
+      const armNearby = body([0.7, 1.2], [0.33, 0.6])
+      expect(assignHands([face], armNearby, 1.33).rightHand).toBe(face.points)
+      // But when the raised arm has its own hand, the other one is the face.
+      const real = hand(0.33, 0.6, 'Right', 0.7)
+      expect(assignHands([face, real], armNearby, 1.33)).toEqual({ leftHand: null, rightHand: real.points })
+    })
   })
 })

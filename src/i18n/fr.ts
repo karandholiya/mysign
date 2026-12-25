@@ -42,6 +42,7 @@ export const fr: Text = {
     empty: 'Faites un signe. Le mot apparaît ici.',
     status: {
       loading: 'Chargement des signes…',
+      settling: 'Presque prêt…',
       waiting: 'Prêt. Levez les mains et signez.',
       closer: 'Approchez-vous un peu de la caméra.',
       back: 'Reculez un peu.',
@@ -68,7 +69,7 @@ export const fr: Text = {
     voiceBlocked: 'Appuyez sur « Répéter » pour l’entendre.',
     voiceMissing:
       'Cet appareil n’a pas de voix qui fonctionne hors ligne pour cette langue ({language}) : les mots sont affichés, mais pas prononcés.',
-    failed: 'Les signes n’ont pas pu être chargés.',
+    failed: 'La reconnaissance des signes ne fonctionne pas pour l’instant.',
     tips: 'Faites un signe, puis baissez les mains.',
     oneHanded:
       'Les signes américains ont été appris avec des personnes qui signaient d’une main en tenant un téléphone : signer d’une main fonctionne donc le mieux.',
@@ -147,7 +148,7 @@ export const fr: Text = {
       insecure: 'Le navigateur n’autorise la caméra que sur une adresse sécurisée (https).',
       unknown: 'La caméra n’a pas pu démarrer. Réessayez ou redémarrez le navigateur.',
       'model-failed':
-        'Les modèles de suivi n’ont pas pu démarrer. Réessayez, ou utilisez Chrome ou Edge.',
+        'Le suivi de vos mouvements ne fonctionne pas pour l’instant. Réessayez, ou utilisez Chrome ou Edge.',
     },
     leftHand: 'Main gauche',
     rightHand: 'Main droite',

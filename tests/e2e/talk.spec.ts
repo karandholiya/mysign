@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { preview } from 'vite'
-import { pretendVoices, said, words } from './helpers'
+import { pretendVoices, said, stopGraphics, words } from './helpers'
 
 const accessibilityProblems = async (page: Page) =>
   (await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)
@@ -137,4 +137,30 @@ test('asks a signer who is far away to come closer', async ({ page }) => {
   await changeCamera(page, { size: 0.4, x: 0.3, y: 0.5 })
   await page.goto('/#/talk')
   await expect(page.getByText('Come a little closer to the camera.')).toBeVisible({ timeout: 45_000 })
+})
+
+test('tells you when the sign model stops, and starts again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (this: Worker, data: any, ...rest: any[]) {
+      const stop = data?.message?.type === 'score' && !('healthy' in window)
+      return (send as Function).call(this, stop ? { ...data, message: { type: 'score' } } : data, ...rest)
+    }
+  })
+  await page.goto('/#/talk')
+  const alert = page.getByRole('alert')
+  await expect(alert).toContainText('Recognising signs does not work right now.', { timeout: 60_000 })
+  await page.evaluate(() => Object.assign(window, { healthy: true }))
+  await alert.getByRole('button', { name: 'Try again' }).click()
+  await expect(alert).toBeHidden()
+  await expect(words(page).first()).toBeVisible({ timeout: 45_000 })
+})
+
+test('says "Ready" only when no more images can get lost', async ({ page }) => {
+  await stopGraphics(page, 'at the start')
+  await page.goto('/#/talk')
+  await expect(page.getByText('Almost ready…')).toBeVisible({ timeout: 45_000 })
+  // The graphics chip never answers here. After 15 seconds, the app goes on without it.
+  await expect(page.getByText('Ready. Raise your hands and sign.')).toBeVisible({ timeout: 45_000 })
+  await expect(page.getByText('Almost ready…')).toBeHidden()
 })

@@ -22,16 +22,23 @@ export interface Recogniser {
   recognise(images: TrackedFrame[]): Promise<Guess[]>
 }
 
+/** One sign takes about 40 ms. No answer for this long means that the model has stopped. */
+const PATIENCE_MS = 15_000
+
 const address = (path: string) => new URL(path, document.baseURI).href
 
 /** Remembers the result, so that it is loaded once. After a failure it can be tried again. */
-function once<Result>(load: () => Promise<Result>): () => Promise<Result> {
+function once<Result>(load: () => Promise<Result>) {
   let loading: Promise<Result> | null = null
-  return () =>
+  const forget = () => {
+    loading = null
+  }
+  const get = () =>
     (loading ??= load().catch((error: unknown) => {
-      loading = null
+      forget()
       throw error
     }))
+  return Object.assign(get, { forget })
 }
 
 /** All languages share one model. */
@@ -53,7 +60,14 @@ const loadModel = once(async () => {
 export async function askModel(images: TrackedFrame[]): Promise<SignAnswer> {
   const worker = await loadModel()
   const input = toModelInput(evenOut(images))
-  return (await worker.ask({ type: 'score', input }, [input.buffer])) as SignAnswer
+  try {
+    return (await worker.ask({ type: 'score', input }, [input.buffer], PATIENCE_MS)) as SignAnswer
+  } catch (error) {
+    // The next sign starts with a fresh model.
+    worker.stop()
+    loadModel.forget()
+    throw error
+  }
 }
 
 /** All numbers that a language layer compares: the model's summary, then places and shapes of the hands. */

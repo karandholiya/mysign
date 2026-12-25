@@ -31,9 +31,11 @@ describe('Hands', () => {
     const hands = await start
     expect(await hands.detect(image)).toEqual(['main'])
     expect(hands.processor).toBe('CPU')
+    expect(hands.settled).toBe(false)
 
     waiting('GPU').ready(graphics)
     await moment()
+    expect(hands.settled).toBe(true)
     expect(await hands.detect(image)).toEqual(['graphics'])
     expect(hands.processor).toBe('GPU')
     expect(main.stop).toHaveBeenCalledOnce()
@@ -45,8 +47,20 @@ describe('Hands', () => {
     waiting('CPU').ready(pretend('main'))
     const hands = await start
     await moment()
+    expect(hands.settled).toBe(true)
     expect(await hands.detect(image)).toEqual(['main'])
     expect(hands.processor).toBe('CPU')
+  })
+
+  it('does not wait forever for a graphics chip that never answers', async () => {
+    const start = Hands.load(true)
+    waiting('CPU').ready(pretend('main'))
+    const hands = await start
+    expect(hands.settled).toBe(false)
+    const now = performance.now()
+    vi.spyOn(performance, 'now').mockReturnValue(now + 15_001)
+    expect(hands.settled).toBe(true)
+    vi.mocked(performance.now).mockRestore()
   })
 
   it('needs only one of the two', async () => {

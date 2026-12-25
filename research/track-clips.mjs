@@ -4,6 +4,7 @@
 //   --gpu 1     windows that use the graphics chip
 //   --cpu 0     extra windows that use only the processor
 //   --shoulders 3.6  cut the video to an area around a signer who stands far away
+//   --every 3   like a slow device: track only every third image
 //   --reverse   start at the end, to share the work with a second run
 //   --mixed     take the clips from zips in a mixed order too, for a fair sample
 //   --limit 60  stop after this many clips
@@ -22,6 +23,7 @@ const { values, positionals } = parseArgs({
     gpu: { type: 'string', default: '1' },
     cpu: { type: 'string', default: '0' },
     shoulders: { type: 'string', default: '0' },
+    every: { type: 'string', default: '1' },
     mixed: { type: 'boolean', default: false },
     reverse: { type: 'boolean', default: false },
     limit: { type: 'string', default: 'Infinity' },
@@ -109,8 +111,8 @@ async function work(processor) {
     try {
       open.clip.current = await next.read()
       const { data, ...info } = await open.page.evaluate(
-        (shoulders) => window.trackClip('/clip', shoulders),
-        Number(values.shoulders),
+        ([shoulders, every]) => window.trackClip('/clip', shoulders, every),
+        [Number(values.shoulders), Number(values.every)],
       )
       await writeFile(join(to, `${next.id}.clip`), Buffer.from(data, 'base64'))
       images += info.images

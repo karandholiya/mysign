@@ -619,8 +619,23 @@ waited, and then asked about words like "arm" or "police". Now a hand must belon
 completely in the face, while both wrists are somewhere else, is left out. After that, the app found every
 repetition of the sign, and the right word was among the three each time.
 
-In the 365 American videos the false hand appeared 313 times. 79% of them came from only two of the eight signers,
+In the 365 American videos the false hand appeared 279 times. 89% of them came from only two of the eight signers,
 both men with a beard. The average had hidden that.
+
+**Silence is the worst answer.** The stored test found a sign in all 365 American videos. Then I played some of them
+into the finished app as its camera, and a quick signer got no answer at all. Two reasons:
+
+- His hand was visible for only 0.2 seconds, and the app ignored everything below 0.3. Now the limit is 0.15. At 0.1, the
+  test videos got signs that were none.
+- My rule for faces was too strict. In "sleep", a real hand covers the face, and the rule removed most of it. Now a
+  hand in the face counts as real when the body model sees a raised arm nearby that has no other hand.
+
+And why had the test not noticed? When the app found no sign in a video, my test quietly used the whole video instead. For
+French, that hid 19 of 2,628 clips. A test must count a missing answer as wrong, and somebody must try the real app.
+
+Then I looked for other places where the app could be silent. When a model stopped, the picture froze, or the app said
+"Finding the word…" forever. Now every question to a model has a time limit of 15 seconds. After that, the app says what is
+wrong, and **Try again** starts fresh models. Two browser tests break a model on purpose to check this.
 
 **0.0% was too good to be true.** In stage 3, the test found no wrong American word at all. I repeated it with 700
 unknown signs instead of 303, and now it says a wrong word in 1.1%. When something did not happen in 365 clips, it can
@@ -632,13 +647,27 @@ silent, and you could not know why. In our test, 93.4% of the American signs wer
 
 **Never wait forever.** In 2 of 30 test starts with several browsers at once, the hand model on the graphics chip
 never answered, without an error. We do not know why. Now the hands start on the main processor and move over when the
-graphics chip is ready. If the chip stops later, they move back. In four runs the app was ready after 2.5 to 4.6 seconds,
-while the graphics chip needed 6.7 to 9.3.
+graphics chip is ready. If the chip stops later, they move back.
 
-**Distance matters more than we thought.** We showed the app 60 Indian clips at other sizes. With the shoulders on
-0.26 of the picture's width, 88% were right. At 0.14 it was 32%, and at 0.07 only 2%. Very close, at 0.45, it was 68%,
-and at 0.60 it was 35%. So the app asks you to come closer or to move back. Our first limits were guesses, and they were
-wrong. One good thing: in none of these tests was it sure of a wrong word. It just became less sure.
+**"Ready" must be true.** That change made the camera appear after about 3 seconds instead of 7, and I was happy with it.
+Then one video failed in the real app, although the stored test was 92% sure of it. A log of every image showed why: while
+the graphics chip gets ready, the browser stops all work with images, for up to 1.65 seconds at a time. The app already said
+"Ready", and signs made in those moments were lost. Now it says "Almost ready…" until this is over. After "Ready", the
+longest pause in four starts was 0.17 seconds.
+
+**Watch the memory.** A camera app can collect memory without anybody noticing in short tests. We left it open for 8
+minutes, with a person signing all the time. It stayed between 1.2 and 1.35 GB for the whole browser.
+
+**Distance matters more than we thought.** We showed the app 60 Indian clips at other sizes. The size is the width of
+the shoulders, as a share of the picture's width:
+
+| Shoulders | 0.07 | 0.10 | 0.14 | 0.20 | 0.23 | 0.26 | 0.33 | 0.40 | 0.45 | 0.60 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Best guess is right | 2% | 8% | 32% | 42% | 77% | 87% | 85% | 80% | 68% | 35% |
+
+So the app asks you to come closer below 0.23, and to move back above 0.40. Our first limits were guesses, and they were
+wrong twice. The second one, 0.20, came from tests at 0.14 and 0.26 only. A test at the limit itself showed that it
+was still too low. One good thing: in none of these tests was the app sure of a wrong word. It just became less sure.
 
 **One mistake should cost one click.** Even a good model is wrong sometimes. Before, you had to undo and sign
 again. Now the right word is usually one tap away.
@@ -648,8 +677,9 @@ again. Now the right word is usually one tap away.
 **1. Tell me about a difficult bug.**
 A test failed only sometimes. The easy answer was "the computer is slow". But the logs showed a hand where there was
 none: the face. First I measured on 4,649 videos how far real hands are from the wrists. A simple distance limit
-would have removed real hands too, so I combined two signs: far from both wrists, and inside the face. It removes
-313 of 17,480 hands in the phone videos, and only 12 of 167,080 in the Indian ones.
+would have removed real hands too, so I combined two signs: far from both wrists, and inside the face. My first
+version was still too strict: it also removed real hands in front of the face. The second one looks at the arms too. It
+removes 279 of 17,480 hands in the phone videos, and only 5 of 167,080 in the Indian ones.
 
 **2. You tried many settings on the same videos. What is the danger?**
 Then I choose what fits these videos, not what works best in general, and the result looks a little too good.

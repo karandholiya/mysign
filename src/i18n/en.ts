@@ -39,6 +39,7 @@ export const en = {
     empty: 'Make a sign. The word appears here.',
     status: {
       loading: 'Loading the signs…',
+      settling: 'Almost ready…',
       waiting: 'Ready. Raise your hands and sign.',
       closer: 'Come a little closer to the camera.',
       back: 'Move a little further back.',
@@ -65,7 +66,7 @@ export const en = {
     voiceBlocked: 'Press “Say it again” to hear it.',
     voiceMissing:
       'This device has no {language} voice that works offline, so the words are shown but not spoken.',
-    failed: 'The signs could not be loaded.',
+    failed: 'Recognising signs does not work right now.',
     tips: 'Make one sign, then lower your hands.',
     oneHanded:
       'American signs were learned from people who signed with one hand while holding a phone, so one-handed signing works best.',
@@ -143,7 +144,7 @@ export const en = {
       busy: 'The camera is not responding. Close other apps that use it, then try again.',
       insecure: 'The browser only allows the camera on a secure (https) address.',
       unknown: 'The camera could not start. Try again, or restart the browser.',
-      'model-failed': 'The tracking models could not start. Try again, or use Chrome or Edge.',
+      'model-failed': 'Tracking your movements does not work right now. Try again, or use Chrome or Edge.',
     },
     leftHand: 'Left hand',
     rightHand: 'Right hand',

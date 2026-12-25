@@ -95,10 +95,20 @@ describe('SignDetector', () => {
 
   it('ignores a hand that only passes by', () => {
     const { signs } = run([
-      ...testImages(0, 150, UP),
-      ...testImages(150, 1500, DOWN),
+      ...testImages(0, 500, DOWN),
+      ...testImages(500, 650, UP),
+      ...testImages(650, 2000, DOWN),
     ])
     expect(signs).toHaveLength(0)
+  })
+
+  it('does not lose the very short signs of quick signers', () => {
+    const { signs } = run([
+      ...testImages(0, 500, DOWN),
+      ...testImages(500, 720, UP),
+      ...testImages(720, 2000, DOWN),
+    ])
+    expect(signs).toHaveLength(1)
   })
 
   it('gives up when the hands stay raised, and recovers afterwards', () => {

@@ -31,8 +31,9 @@ interface Area {
  *
  * `shoulders` is for people who stand far away: the video is cut to a 4:3 area around the
  * signer, this many shoulder widths wide, which is what a webcam on a desk would see.
+ * `every` is for slow devices: 3 means that the tracker gets only every third image.
  */
-async function trackClip(address: string, shoulders = 0) {
+async function trackClip(address: string, shoulders = 0, every = 1) {
   const tracker = await start()
   await forgetLastClip()
 
@@ -47,7 +48,12 @@ async function trackClip(address: string, shoulders = 0) {
 
   const begin = clock
   const images: TrackedFrame[] = []
+  let count = 0
   for await (const sample of new VideoSampleSink(track).samples()) {
+    if (count++ % every) {
+      sample.close()
+      continue
+    }
     drawArea(sample, context, area)
     clock = Math.max(clock + 1, begin + sample.timestamp * 1000)
     sample.close()
@@ -148,9 +154,17 @@ async function areHandsDown(picture: ImageBitmap): Promise<boolean> {
   let raised = false
   for (let i = 0; i < 4; i++) {
     const image = await tracker.track(picture, (clock += 40))
-    raised = detector.add(image).phase !== 'waiting'
+    raised = detector.add(image).phase !== 'waiting' || hasRaisedArm(image)
   }
   return !raised
+}
+
+/** A fast hand is only a blur, so the hand tracker does not find it. The arm still shows it. */
+function hasRaisedArm({ body }: TrackedFrame): boolean {
+  return [[13, 15], [14, 16]].some(([elbow, wrist]) => {
+    const [from, to] = [body?.[elbow!], body?.[wrist!]]
+    return !!from && !!to && to.visibility > 0.5 && to.y < from.y
+  })
 }
 
 /** Empty pictures make the trackers let go of the previous person. */

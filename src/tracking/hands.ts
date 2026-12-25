@@ -4,6 +4,8 @@ import type { Processor } from './modelWorker'
 
 /** After this long, the graphics chip will not get ready any more. */
 const START_PATIENCE_MS = 60_000
+/** Usually the graphics chip needs 4 to 6 seconds. After this long, we no longer make people wait for it. */
+const SETTLE_MS = 15_000
 /** One image takes about 30 ms. No answer for this long means that the graphics chip has stopped. */
 const IMAGE_PATIENCE_MS = 5000
 
@@ -16,6 +18,8 @@ const IMAGE_PATIENCE_MS = 5000
 export class Hands {
   /** Ready to take over before the next image. */
   private next: Model<'hands'> | null = null
+  /** Until this time, the graphics chip may still be getting ready. */
+  private settlesAt = 0
 
   private constructor(
     private model: Model<'hands'>,
@@ -32,9 +36,24 @@ export class Hands {
       main.then((model) => new Hands(model, 'CPU')),
       graphics.then((model) => new Hands(model, 'GPU')),
     ])
-    if (first.processor === 'CPU') graphics.then((model) => (first.next = model), () => {})
-    else main.then((model) => model.stop(), () => {})
+    if (first.processor === 'CPU') {
+      first.settlesAt = performance.now() + SETTLE_MS
+      graphics.then((model) => (first.next = model), () => {}).finally(() => (first.settlesAt = 0))
+    } else main.then((model) => model.stop(), () => {})
     return first
+  }
+
+  /**
+   * While the graphics chip gets ready, the browser stops all work with images, for up to 1.5
+   * seconds at a time. A sign that is made in that moment gets lost.
+   */
+  get settled(): boolean {
+    return performance.now() >= this.settlesAt
+  }
+
+  stop(): void {
+    this.model.stop()
+    this.next?.stop()
   }
 
   async detect(image: ImageBitmap): Promise<DetectedHand[]> {

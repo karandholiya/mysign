@@ -52,6 +52,9 @@ The words in `french.json` are the labels of the dataset with proper spelling. N
 |---|---|
 | `score-american.mjs` | American signs: accuracy per signer |
 | `slower.mjs` | American signs on devices that see fewer images per second |
+| `track-clips.mjs` with `--every 3` | The same, more exact: the tracker gets only every third image. Then use `score-american.mjs` |
+| `track-clips.mjs` with `--shoulders 5` | Signers further away: the shoulders are a fifth of the picture's width |
+| `play-clips.mjs` | The finished app, with real videos as its camera |
 | `sureness.mjs`, `limits.mjs` | When the app should ask instead of speak |
 | `make_pack.py`, `make_lsfb_pack.py` | A language pack: accuracy, limits, unknown signs |
 | `look_alikes.py` | Which American signs look alike to the model (also needs `ai-edge-litert`) |
