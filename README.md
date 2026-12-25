@@ -80,6 +80,8 @@ For Indian signs, the plan's first method, time warping with the nearest example
 - **Captions** need a recent Chrome on a computer. The browser downloads the spoken language once. We have not
   measured their quality.
 - **Voice** needs a voice on the device that works offline. Otherwise words are only shown.
+- **Phones:** tested in a phone-sized window on a computer, not on a real phone yet. A browser with only MySign open
+  used about 1.3 GB of memory, so it may be too much for a small phone.
 - **Distance matters.** With 60 Indian clips shown at half the size, only 32% were right instead of 88%. Very close, it was
   68%. The app tells you to come closer or to move back.
 
