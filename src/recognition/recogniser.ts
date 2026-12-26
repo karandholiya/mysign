@@ -1,6 +1,7 @@
 import { rankSigns } from '../core/chances'
 import { evenOut } from '../core/evenOut'
 import { applyLayer } from '../core/layer'
+import { leaveOutLowHands } from '../core/lowHands'
 import { toModelInput } from '../core/modelInput'
 import { busyHandRight, describeMovement } from '../core/movement'
 import type { TrackedFrame } from '../core/types'
@@ -72,7 +73,7 @@ export async function askModel(images: TrackedFrame[]): Promise<SignAnswer> {
 
 /** All numbers that a language layer compares: the model's summary, then places and shapes of the hands. */
 export async function describeSign(images: TrackedFrame[]): Promise<Float32Array> {
-  const turned = busyHandRight(images)
+  const turned = busyHandRight(leaveOutLowHands(images))
   const { summary } = await askModel(turned)
   return Float32Array.from([...summary, ...describeMovement(turned)])
 }

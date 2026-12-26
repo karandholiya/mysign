@@ -2,9 +2,10 @@ import type { TrackedFrame } from './types'
 
 /**
  * Width of the shoulders, as a share of the longer side of the picture. We filmed 60 Indian clips
- * again at other sizes. Right at 0.20: 42%, 0.23: 77%, 0.26: 87%, 0.33: 85%, 0.40: 80%, 0.45: 68%.
+ * again at other sizes. Thanks to the zoom, 87% were right even at 0.07. But a real webcam
+ * makes worse pictures than those videos, so we stay careful. Near by: 0.33: 85%, 0.40: 80%, 0.45: 68%.
  */
-const TOO_FAR = 0.23
+const TOO_FAR = 0.1
 const TOO_CLOSE = 0.4
 /** In an upright phone picture there is more room below. Up to 0.53, American signs worked well. */
 const TOO_CLOSE_UPRIGHT = 0.55

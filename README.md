@@ -25,6 +25,7 @@ The pictures show only the points that MySign follows, not the person.
 - **Talk:** recognises 250 signs of American Sign Language, 262 signs of Indian Sign Language and 150 words
   of French Belgian Sign Language (LSFB). It shows the word and speaks it. A wrong word can be changed with
   one tap, and the words can fill the screen for the person opposite you
+- **Zoom:** when you sit far away, it follows only the part of the picture around you
 - **Not sure:** shows the three most likely words and speaks only after you choose
 - **Conversation:** the other person's speech becomes large captions, on the device
 - **Sign languages:** choose, search the signs, and add other languages from a file
@@ -41,19 +42,19 @@ recording sessions that it had not learned from, and Belgian French on people th
 |---|---|---|---|
 | Clips, words | 365, 250 | 4,284, 262 | 2,554, 150 |
 | People | 8 signers | 89 recording sessions | 10 signers |
-| Best guess is right | 93.4% | 88.0% | 61.0% |
-| Right word is in the top 3 | 98.6% | 95.8% | 80.7% |
-| Lowest and highest person or session | 82.0% and 100% | 62.5% and 100% | 37.0% and 72.2% |
+| Best guess is right | 93.4% | 87.8% | 60.5% |
+| Right word is in the top 3 | 98.6% | 95.9% | 80.2% |
+| Lowest and highest person or session | 82.0% and 100% | 59.4% and 100% | 37.0% and 71.3% |
 
 The app does not always say its best guess. When it is not sure, it asks:
 
 | | American | Indian | Belgian French |
 |---|---|---|---|
-| Says the right word by itself | 72.3% | 44.5% | 22.8% |
-| Says a wrong word | 1.1% | 0.8% | 1.3% |
-| Asks, with the right word among the three | 25.2% | 50.8% | 56.9% |
-| Asks, but the right word is missing | 1.4% | 3.9% | 19.0% |
-| Speaks although the sign is unknown | 5.3% | 4.8% | 3.8% |
+| Says the right word by itself | 71.8% | 46.7% | 24.4% |
+| Says a wrong word | 0.5% | 0.8% | 1.7% |
+| Asks, with the right word among the three | 26.3% | 48.6% | 54.4% |
+| Asks, but the right word is missing | 1.4% | 3.8% | 19.4% |
+| Speaks although the sign is unknown | 5.3% | 5.1% | 4.1% |
 
 The finished app was also tested with videos as its camera, 24 for each language. For American signs, three videos of each
 of the eight signers, it said the right word 14 times, offered it among the three 9 times, and said a wrong word once. For
@@ -87,8 +88,9 @@ For Indian signs, the plan's first method, time warping with the nearest example
 - **Voice** needs a voice on the device that works offline. Otherwise words are only shown.
 - **Phones:** tested in a phone-sized window on a computer, not on a real phone yet. A browser with only MySign open
   used about 1.3 GB of memory, so it may be too much for a small phone.
-- **Distance matters.** With 60 Indian clips shown at half the size, only 32% were right instead of 88%. Very close, it was
-  68%. The app tells you to come closer or to move back.
+- **Distance.** With 60 Indian clips, 87% were right from very far away up to near the normal distance, where it was 92%.
+  Those are clean videos, and a real webcam can do worse. Very close, only 68% were right, so the app then asks you to
+  move back.
 
 ## Privacy
 

@@ -19,12 +19,11 @@ describe('distanceAdvice', () => {
   })
 
   it('asks a small person in the picture to come closer', () => {
-    expect(distanceAdvice(withShoulders(0.14))).toBe('closer')
+    expect(distanceAdvice(withShoulders(0.08))).toBe('closer')
   })
 
-  it('warns at the distances where most signs went wrong in our test, not where they went well', () => {
-    expect(distanceAdvice(withShoulders(0.2))).toBe('closer')
-    expect(distanceAdvice(withShoulders(0.24))).toBe('good')
+  it('says nothing at the distances that went well in our test', () => {
+    expect(distanceAdvice(withShoulders(0.14))).toBe('good')
     expect(distanceAdvice(withShoulders(0.39))).toBe('good')
   })
 

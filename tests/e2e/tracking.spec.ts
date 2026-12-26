@@ -60,8 +60,10 @@ test('sends nothing to any other server', async ({ page, baseURL }) => {
       fetch('https://odml.pa.googleapis.com/v1/log', { method: 'POST' }).catch(() => {})
       setTimeout(() => resolve('not blocked'), 3000)
     })
-  const trackers = page.workers().filter((worker) => worker.url().startsWith('blob:'))
-  expect(trackers).toHaveLength(3)
+  const findTrackers = () => page.workers().filter((worker) => worker.url().startsWith('blob:'))
+  // There are four until the hands have moved to the graphics chip. On battery, that takes 10 seconds.
+  await expect.poll(() => findTrackers().length, { timeout: 40_000 }).toBe(3)
+  const trackers = findTrackers()
   const attempts = await Promise.all([
     page.evaluate(tryToSend),
     ...trackers.map((worker) => worker.evaluate(tryToSend)),

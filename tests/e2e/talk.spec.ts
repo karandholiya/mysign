@@ -140,19 +140,26 @@ test('says so after a single long pause too, because it can hide a whole sign', 
 async function changeCamera(page: Page, change: { size: number; x: number; y: number }) {
   await page.addInitScript(({ size, x, y }) => {
     const original = window.createImageBitmap.bind(window)
-    window.createImageBitmap = (async (picture: HTMLVideoElement) => {
+    window.createImageBitmap = (async (picture: HTMLVideoElement, ...cutOut: number[]) => {
       const { videoWidth: width, videoHeight: height } = picture
       const canvas = new OffscreenCanvas(width, height)
       const context = canvas.getContext('2d')!
       context.fillRect(0, 0, width, height)
       context.drawImage(picture, x * width, y * height, size * width, size * height)
-      return original(canvas)
+      return (original as Function)(canvas, ...cutOut)
     }) as typeof window.createImageBitmap
   }, change)
 }
 
-test('asks a signer who is far away to come closer', async ({ page }) => {
-  await changeCamera(page, { size: 0.4, x: 0.3, y: 0.5 })
+test('zooms in on a signer who is far away', async ({ page }) => {
+  await changeCamera(page, { size: 0.5, x: 0.25, y: 0.4 })
+  await page.goto('/#/talk')
+  await expect(words(page).first()).toBeVisible({ timeout: 60_000 })
+  expect(await words(page).allInnerTexts()).toContain('girl')
+})
+
+test('asks a signer who is too far away to come closer', async ({ page }) => {
+  await changeCamera(page, { size: 0.25, x: 0.35, y: 0.5 })
   await page.goto('/#/talk')
   await expect(page.getByText('Come a little closer to the camera.')).toBeVisible({ timeout: 45_000 })
 })

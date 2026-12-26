@@ -1,5 +1,6 @@
 import { assignHands } from '../core/assignHands'
 import type { Point, TrackedFrame } from '../core/types'
+import { toWholePicture, WHOLE, zoomOn, type Area } from '../core/zoom'
 import { Hands } from './hands'
 import { Model } from './model'
 import type { Processor } from './modelWorker'
@@ -10,6 +11,19 @@ export type { Processor }
 const FACE_EVERY_MS = 100
 
 type Picture = HTMLVideoElement | ImageBitmap
+
+const sizeOf = (picture: Picture) =>
+  picture instanceof HTMLVideoElement
+    ? { width: picture.videoWidth, height: picture.videoHeight }
+    : { width: picture.width, height: picture.height }
+
+function cutOut(picture: Picture, area: Area): Promise<ImageBitmap> {
+  if (area === WHOLE) return createImageBitmap(picture)
+  const { width, height } = sizeOf(picture)
+  const inPixels = [area.x * width, area.y * height, area.width * width, area.height * height] as const
+  const [x, y, w, h] = inPixels.map(Math.round) as [number, number, number, number]
+  return createImageBitmap(picture, x, y, w, h)
+}
 
 export interface Tracker {
   /** Where the hands are being tracked at the moment. */
@@ -41,13 +55,17 @@ async function createTracker(useGraphics: boolean): Promise<Tracker> {
   let lastFace: Point[] | null = null
   let faceTime = -Infinity
   let faceBusy = false
+  /** The part of the picture that the hand and face models see. It comes from the image before. */
+  let area = WHOLE
 
   const refreshFace = async (picture: Picture, time: number) => {
     if (faceBusy || time - faceTime < FACE_EVERY_MS) return
     faceBusy = true
     faceTime = time
+    const cut = area
     try {
-      lastFace = await face.detect(await createImageBitmap(picture))
+      const points = await face.detect(await cutOut(picture, cut))
+      lastFace = points && toWholePicture(points, cut)
     } finally {
       faceBusy = false
     }
@@ -68,22 +86,23 @@ async function createTracker(useGraphics: boolean): Promise<Tracker> {
       return hands.settled
     },
     async track(picture, time = performance.now()) {
-      const aspect =
-        picture instanceof HTMLVideoElement
-          ? picture.videoWidth / picture.videoHeight
-          : picture.width / picture.height
+      const { width, height } = sizeOf(picture)
+      const aspect = width / height
+      const cut = area
       // The face runs alongside and does not hold up the hands.
       refreshFace(picture, time).catch((error: unknown) => console.error(error))
 
       // Both images are taken now, so hands and body show the same moment.
       const [handImage, bodyImage] = await Promise.all([
-        createImageBitmap(picture),
+        cutOut(picture, cut),
         createImageBitmap(picture),
       ])
-      const [foundHands, bodyPoints] = await Promise.all([
+      const [seenHands, bodyPoints] = await Promise.all([
         hands.detect(handImage),
         body.detect(bodyImage),
       ]).catch(giveUp)
+      const foundHands = seenHands.map((hand) => ({ ...hand, points: toWholePicture(hand.points, cut) }))
+      area = zoomOn(bodyPoints, aspect, cut, foundHands.length > 0)
       return {
         time,
         aspect,

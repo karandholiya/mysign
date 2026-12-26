@@ -342,19 +342,20 @@ layer, and the word gets the score of the best one.
 ### What we measured
 
 Three groups of people, and nobody is in two of them: 69 to learn from, 20 to choose words and limits, and
-10 for the final test. The final version also learned from the second group. I ran the final test a second time after the
-app's rule for very short signs had changed. That changed 93 of 21,022 clips, and I chose nothing with the result.
+10 for the final test. The final version also learned from the second group. I ran the final test three times, because
+the app got new rules in stage 10, for very short signs and for low hands. I chose nothing with the results. The first
+time, 61.2% were right.
 
 | 2,554 clips of 10 new people | Result |
 |---|---|
-| Best guess is right | 61.0% |
-| Right word is in the top 3 | 80.7% |
-| Lowest and highest person | 37.0% and 72.2% |
-| Says the right word by itself | 22.8% |
-| Says a wrong word | 1.3% |
-| Asks, with the right word among the three | 56.9% |
-| Asks, but the right word is missing | 19.0% |
-| Speaks although the word is unknown | 3.8% |
+| Best guess is right | 60.5% |
+| Right word is in the top 3 | 80.2% |
+| Lowest and highest person | 37.0% and 71.3% |
+| Says the right word by itself | 24.4% |
+| Says a wrong word | 1.7% |
+| Asks, with the right word among the three | 54.4% |
+| Asks, but the right word is missing | 19.4% |
+| Speaks although the word is unknown | 4.1% |
 
 The raising and lowering of the hands was calculated, not filmed. So these numbers are a good sign, but not yet proof.
 
@@ -583,11 +584,11 @@ videos, tested in the same way:
 
 | Indian signs | Stage 4 | Now |
 |---|---|---|
-| Best guess is right | 84.2% | 88.0% |
-| Right word is in the top 3 | 94.3% | 95.8% |
-| Says the right word by itself | 43.9% | 44.5% |
+| Best guess is right | 84.2% | 87.8% |
+| Right word is in the top 3 | 94.3% | 95.9% |
+| Says the right word by itself | 43.9% | 46.7% |
 | Says a wrong word | 0.9% | 0.8% |
-| Speaks for an American sign, which it should not know | 7.4% | 3.8% |
+| Speaks for an American sign, which it should not know | 7.4% | 4.1% |
 
 On the Talk screen, **Wrong word?** shows the next best words, and **Show it large** fills the screen
 for the person opposite you. The words can be turned around when the phone lies on a table.
@@ -597,6 +598,8 @@ for the person opposite you. The words can be turned around when the phone lies 
 | `src/core/movement.ts` | Describes places and shapes of both hands with 384 numbers |
 | `src/core/mirror.ts` | Turns a sign around, as if the other hand had made it |
 | `src/core/assignHands.ts` | Now leaves out faces that were taken for hands |
+| `src/core/zoom.ts` | Chooses the part of the picture for the hand and face models |
+| `src/core/lowHands.ts` | Leaves out hands that are lower than a webcam on a desk would show |
 | `src/core/distanceAdvice.ts`, `leftThePicture.ts` | Notice when you are too far away, too close, or partly outside |
 | `src/tracking/hands.ts` | Starts the hands on the main processor and moves them to the graphics chip |
 | `src/signer/LargePhrase.tsx` | The full-screen words |
@@ -656,7 +659,7 @@ does not always get the same answer, probably because the app never catches exac
 asked about in the first round and became "kiss" in the second.
 
 **0.0% was too good to be true.** In stage 3, the test found no wrong American word at all. I repeated it with 700
-unknown signs instead of 303, and now it says a wrong word in 1.1%. When something did not happen in 365 clips, it can
+unknown signs instead of 303, and then it said a wrong word in 1.1%. When something did not happen in 365 clips, it can
 still happen in the next 365. The limits for American signs changed a little too (score 7.8, chance 0.5).
 
 **Say it when the device is too slow.** Below 7 images per second, whole signs get lost. Before, the app was simply
@@ -688,9 +691,31 @@ the shoulders, as a share of the picture's width:
 |---|---|---|---|---|---|---|---|---|---|---|
 | Best guess is right | 2% | 8% | 32% | 42% | 77% | 87% | 85% | 80% | 68% | 35% |
 
-So the app asks you to come closer below 0.23, and to move back above 0.40. Our first limits were guesses, and they were
+So the app asked you to come closer below 0.23, and to move back above 0.40. Our first limits were guesses, and they were
 wrong twice. The second one, 0.20, came from tests at 0.14 and 0.26 only. A test at the limit itself showed that it
 was still too low. One good thing: in none of these tests was the app sure of a wrong word. It just became less sure.
+
+**Solve the problem instead of warning about it.** Why was far away so bad? I was sure that I knew: the hand model shrinks
+every picture to about 200 pixels, so the hand of somebody far away is only a few pixels wide. So I built a zoom. The body
+model finds people at any distance, and the hand and face models now get only the part of the picture around the person.
+With a wide cut-out, like the picture of a webcam, the results jumped up at once.
+
+Then a browser test failed. In its photo, a man holds one hand next to his hip, and my cut-out ended above it. I made the
+cut-out square, "which loses nothing". But I measured again, and most of the improvement was gone! Now the app saw hands
+that rest in the lap or hang down, and took them for a part of the sign. The Indian signs were learned from pictures that
+end above them. So small hands were only half of the problem. The other half was seeing too much. Now hands that are lower
+than a webcam would show do not count. The same 60 clips:
+
+| Best guess is right | 0.07 | 0.10 | 0.14 | 0.20 | 0.23 | 0.26 |
+|---|---|---|---|---|---|---|
+| Before | 2% | 8% | 32% | 42% | 77% | 87% |
+| Only the rule for low hands | – | 10% | – | 58% | 80% | – |
+| Only the square zoom | 43% | 45% | 50% | 47% | 78% | 90% |
+| Both | 87% | 87% | 87% | 87% | 87% | 92% |
+
+One clip more or less changes these numbers by almost 2, so small differences mean nothing. The big tests stayed about the
+same: Indian 87.8% instead of 88.0%, American 93.4% as before. The rule also helps people at a normal distance whose lap is
+in the picture. The message "Come a little closer" now appears only below 0.10.
 
 **One mistake should cost one click.** Even a good model is wrong sometimes. Before, you had to undo and sign
 again. Now the right word is usually one tap away.
@@ -704,12 +729,18 @@ would have removed real hands too, so I combined two signs: far from both wrists
 version was still too strict: it also removed real hands in front of the face. The second one looks at the arms too. It
 removes 279 of 17,480 hands in the phone videos, and only 5 of 167,080 in the Indian ones.
 
-**2. You tried many settings on the same videos. What is the danger?**
+**2. Tell me about a time when your explanation was wrong.**
+Signers far away were not recognised, and I blamed the small hands. My zoom helped, which seemed to prove it. But a small
+change to the zoom, for another reason, destroyed the gain. Comparing the same clips showed the difference: the app saw a
+hand in 35 images per sign instead of 27, and the extra ones were resting hands. Without measuring again after that
+"harmless" change, I would have published a feature that hardly worked.
+
+**3. You tried many settings on the same videos. What is the danger?**
 Then I choose what fits these videos, not what works best in general, and the result looks a little too good.
 I tried about 20 settings. The best one got 88.3%, but it trusted the few videos more. I took a more
 careful one. For French, I went further: one group of people for choosing, and another for the final test.
 
-**3. Research and app both describe movements. How do you keep them the same?**
+**4. Research and app both describe movements. How do you keep them the same?**
 There is only one version of that code, in TypeScript. The research opens the app's own code in a browser and saves
 what it calculates. A second version in Python would slowly become different, and nobody would notice
 why the app is worse than the test.
