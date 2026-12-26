@@ -94,9 +94,10 @@ For Indian signs, the plan's first method, time warping with the nearest example
 
 ## Privacy
 
-There is no server, no account and no tracking. Camera pictures become points in memory and are thrown
-away at once. Nothing you sign or say is saved. The browser itself blocks every connection to another
-address, and a test checks that.
+There is no account and no tracking. GitHub Pages only delivers the app's files, and like every website
+it sees your internet address then. The camera and the microphone stay on your device: pictures become
+points in memory and are thrown away at once. Nothing you sign or say is saved. The browser itself blocks
+every connection to another address, and a test checks that.
 
 ## How it works
 
@@ -121,7 +122,12 @@ of one language.
 
 Built with TypeScript, React, Vite, MediaPipe and LiteRT.js. [LEARN.md](LEARN.md) explains every step and why.
 
-## Run it
+## Try it
+
+Open **https://karandholiya.github.io/mysign/** in Chrome or Edge. The first visit loads about 56 MB. After
+that it also works offline, and the browser menu can add it to the home screen of a phone.
+
+## Run it yourself
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.
 
