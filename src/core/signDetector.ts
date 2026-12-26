@@ -8,8 +8,8 @@ const LEAD_IN_MS = 250
 const DOWN_MS = 400
 /** The body model may stand in for a lost hand, but not for longer than this. */
 const LOST_HAND_MS = 800
-/** Quick signers show their hand for only 200 ms. At 100 ms, the test videos got signs that were none. */
-const SHORTEST_MS = 150
+/** Quick signers show their hand for only 200 ms. With less than this, some movements became signs. */
+const SHORTEST_MS = 180
 const LONGEST_MS = 6000
 /** After a pause like this (a hidden tab, for example) we start again. */
 const BREAK_MS = 1000
@@ -34,6 +34,7 @@ export class SignDetector {
   private images: TrackedFrame[] = []
   /** Time of the first image since the camera started, or since a long pause. */
   private began: number | null = null
+  /** The hands came up right after this moment: the last image without them. */
   private started = 0
   private lastUp = 0
   private lastSeenUp = 0
@@ -51,13 +52,14 @@ export class SignDetector {
     if (seenUp) this.lastSeenUp = time
     const up = seenUp || (time - this.lastSeenUp < LOST_HAND_MS && hasWristUp(image))
     if (up) this.lastUp = time
+    const previous = this.images.at(-1)?.time ?? time
     this.images.push(image)
 
     if (this.phase === 'waiting') {
       this.images = this.images.filter((old) => time - old.time <= LEAD_IN_MS)
       if (seenUp) {
         this.phase = 'signing'
-        this.started = time
+        this.started = previous
       }
     } else if (time - this.lastUp >= DOWN_MS) {
       return this.finish()

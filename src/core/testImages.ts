@@ -38,8 +38,8 @@ export function testImage({ time, right = null, left = null, bodyWrist = right }
 }
 
 /** Images from `from` up to `to` milliseconds, about 28 per second. */
-export function testImages(from: number, to: number, image: Omit<TestImage, 'time'>): TrackedFrame[] {
+export function testImages(from: number, to: number, image: Omit<TestImage, 'time'>, step = 36): TrackedFrame[] {
   const images: TrackedFrame[] = []
-  for (let time = from; time < to; time += 36) images.push(testImage({ ...image, time }))
+  for (let time = from; time < to; time += step) images.push(testImage({ ...image, time }))
   return images
 }

@@ -342,18 +342,19 @@ layer, and the word gets the score of the best one.
 ### What we measured
 
 Three groups of people, and nobody is in two of them: 69 to learn from, 20 to choose words and limits, and
-10 for the final test, which I ran once. The final version also learned from the second group.
+10 for the final test. The final version also learned from the second group. I ran the final test a second time after the
+app's rule for very short signs had changed. That changed 93 of 21,022 clips, and I chose nothing with the result.
 
 | 2,554 clips of 10 new people | Result |
 |---|---|
-| Best guess is right | 61.2% |
-| Right word is in the top 3 | 80.5% |
-| Lowest and highest person | 39.1% and 72.2% |
-| Says the right word by itself | 23.0% |
+| Best guess is right | 61.0% |
+| Right word is in the top 3 | 80.7% |
+| Lowest and highest person | 37.0% and 72.2% |
+| Says the right word by itself | 22.8% |
 | Says a wrong word | 1.3% |
-| Asks, with the right word among the three | 56.5% |
-| Asks, but the right word is missing | 19.1% |
-| Speaks although the word is unknown | 3.9% |
+| Asks, with the right word among the three | 56.9% |
+| Asks, but the right word is missing | 19.0% |
+| Speaks although the word is unknown | 3.8% |
 
 The raising and lowering of the hands was calculated, not filmed. So these numbers are a good sign, but not yet proof.
 
@@ -625,13 +626,14 @@ both men with a beard. The average had hidden that.
 **Silence is the worst answer.** The stored test found a sign in all 365 American videos. Then I played some of them
 into the finished app as its camera, and a quick signer got no answer at all. Two reasons:
 
-- His hand was visible for only 0.2 seconds, and the app ignored everything below 0.3. Now the limit is 0.15. At 0.1, the
-  test videos got signs that were none.
+- His hand was visible for only 0.2 seconds, and the app ignored everything below 0.3. A busy laptop made it worse: it saw
+  the hand in only two images, 0.125 seconds apart. The hand really came up somewhere between the last image without it and
+  the first image with it. So now we count from the last image without it, and the limit is 0.18 seconds.
 - My rule for faces was too strict. In "sleep", a real hand covers the face, and the rule removed most of it. Now a
   hand in the face counts as real when the body model sees a raised arm nearby that has no other hand.
 
 And why had the test not noticed? When the app found no sign in a video, my test quietly used the whole video instead. For
-French, that hid 19 of 2,628 clips. A test must count a missing answer as wrong, and somebody must try the real app.
+French, that hid 95 of 21,022 clips. With the new rules, 4 are left. A test must count a missing answer as wrong, and somebody must try the real app.
 
 Then I looked for other places where the app could be silent. When a model stopped, the picture froze, or the app said
 "Finding the word…" forever. Now every question to a model has a time limit of 15 seconds. After that, the app says what is
@@ -643,7 +645,12 @@ still happen in the next 365. The limits for American signs changed a little too
 
 **Say it when the device is too slow.** Below 7 images per second, whole signs get lost. Before, the app was simply
 silent, and you could not know why. In our test, 93.4% of the American signs were right with 30 images per second,
-92.6% with 15, 90.4% with 10 and 88.5% with 7.5.
+92.6% with 15, 90.4% with 10 and 88.2% with 7.5. For this we left images out after the tracking. But a tracker also
+follows a hand worse when it sees fewer images. So we checked with 120 clips that were really tracked with fewer images:
+95.0% with 30, 94.2% with 15, 90.8% with 10 and 90.0% with 7.5. That is about the same loss.
+
+The average can hide a problem here too. One pause of a second swallows a whole sign, although the average speed stays
+fine. So the message now also appears for 5 seconds after any pause of half a second or more.
 
 **Never wait forever.** In 2 of 30 test starts with several browsers at once, the hand model on the graphics chip
 never answered, without an error. We do not know why. Now the hands start on the main processor and move over when the

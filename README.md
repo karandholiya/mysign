@@ -41,25 +41,25 @@ recording sessions that it had not learned from, and Belgian French on people th
 |---|---|---|---|
 | Clips, words | 365, 250 | 4,284, 262 | 2,554, 150 |
 | People | 8 signers | 89 recording sessions | 10 signers |
-| Best guess is right | 93.4% | 88.0% | 61.2% |
-| Right word is in the top 3 | 98.6% | 95.8% | 80.5% |
-| Lowest and highest person or session | 82.0% and 100% | 62.5% and 100% | 39.1% and 72.2% |
+| Best guess is right | 93.4% | 88.0% | 61.0% |
+| Right word is in the top 3 | 98.6% | 95.8% | 80.7% |
+| Lowest and highest person or session | 82.0% and 100% | 62.5% and 100% | 37.0% and 72.2% |
 
 The app does not always say its best guess. When it is not sure, it asks:
 
 | | American | Indian | Belgian French |
 |---|---|---|---|
-| Says the right word by itself | 72.6% | 44.5% | 23.0% |
+| Says the right word by itself | 72.3% | 44.5% | 22.8% |
 | Says a wrong word | 1.1% | 0.8% | 1.3% |
-| Asks, with the right word among the three | 24.9% | 50.8% | 56.5% |
-| Asks, but the right word is missing | 1.4% | 3.9% | 19.1% |
-| Speaks although the sign is unknown | 5.3% | 4.8% | 3.9% |
+| Asks, with the right word among the three | 25.2% | 50.8% | 56.9% |
+| Asks, but the right word is missing | 1.4% | 3.9% | 19.0% |
+| Speaks although the sign is unknown | 5.3% | 4.8% | 3.8% |
 
 Belgian French is harder because those signs were cut out of fast, natural conversations. See it as an experiment.
 
 Slow devices see fewer images per second. With 15 instead of 30, the best guess for American signs is still right in
-92.6%, and with 10 in 90.4%. Below 7, the app says that the device cannot keep up. Recognising a sign takes 37 ms
-(median, Core Ultra 5 225H).
+92.6%, and with 10 in 90.4%. Below 7, or after a pause of half a second, the app says that the device cannot keep up.
+Recognising a sign takes 37 ms (median, Core Ultra 5 225H).
 
 For Indian signs, the plan's first method, time warping with the nearest example, got 54.3% on the same videos.
 [research/](research/README.md) explains how to repeat all this.
@@ -119,6 +119,8 @@ Built with TypeScript, React, Vite, MediaPipe and LiteRT.js. [LEARN.md](LEARN.md
 You need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```
+git clone https://github.com/karandholiya/mysign.git
+cd mysign
 npm install
 npm run build
 npm run preview

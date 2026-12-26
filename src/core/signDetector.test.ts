@@ -96,8 +96,8 @@ describe('SignDetector', () => {
   it('ignores a hand that only passes by', () => {
     const { signs } = run([
       ...testImages(0, 500, DOWN),
-      ...testImages(500, 650, UP),
-      ...testImages(650, 2000, DOWN),
+      ...testImages(500, 620, UP),
+      ...testImages(620, 2000, DOWN),
     ])
     expect(signs).toHaveLength(0)
   })
@@ -107,6 +107,15 @@ describe('SignDetector', () => {
       ...testImages(0, 500, DOWN),
       ...testImages(500, 720, UP),
       ...testImages(720, 2000, DOWN),
+    ])
+    expect(signs).toHaveLength(1)
+  })
+
+  it('finds them on a slow device too, which sees only two images of the hand', () => {
+    const { signs } = run([
+      ...testImages(0, 500, DOWN, 125),
+      ...testImages(500, 750, UP, 125),
+      ...testImages(750, 2000, DOWN, 125),
     ])
     expect(signs).toHaveLength(1)
   })

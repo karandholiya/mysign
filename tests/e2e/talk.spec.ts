@@ -118,6 +118,24 @@ test('says when the device is too slow', async ({ page }) => {
   await expect(page.getByText('Your device can’t keep up.')).toBeVisible({ timeout: 45_000 })
 })
 
+test('says so after a single long pause too, because it can hide a whole sign', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.createImageBitmap.bind(window) as (...input: unknown[]) => Promise<ImageBitmap>
+    window.createImageBitmap = async (...input: unknown[]) => {
+      if ('pause' in window) {
+        await new Promise((done) => setTimeout(done, 1500))
+        delete window.pause
+      }
+      return original(...input)
+    }
+  })
+  await page.goto('/#/talk')
+  await expect(page.getByText('Ready. Raise your hands and sign.')).toBeVisible({ timeout: 60_000 })
+  await page.evaluate(() => Object.assign(window, { pause: true }))
+  await expect(page.getByText('Your device can’t keep up.')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText('Your device can’t keep up.')).toBeHidden({ timeout: 20_000 })
+})
+
 /** Shows the trackers a changed picture: smaller, or moved. x and y are shares of the picture. */
 async function changeCamera(page: Page, change: { size: number; x: number; y: number }) {
   await page.addInitScript(({ size, x, y }) => {

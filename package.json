@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Sign to the camera. MySign shows the word and says it out loud. Runs entirely on your device.",
+  "author": "Karan Dholiya",
   "license": "MIT",
   "type": "module",
   "scripts": {

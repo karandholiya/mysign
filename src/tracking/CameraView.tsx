@@ -40,11 +40,17 @@ export function CameraView({ onTrack }: { onTrack: (info: TrackingInfo) => void 
     let stopped = false
     let stream: MediaStream | null = null
     let request = 0
-    const meter = new SpeedMeter()
+    let meter = new SpeedMeter()
+    // While the page was hidden there were no images, but that does not mean a slow device.
+    const startMeter = () => {
+      meter = new SpeedMeter()
+    }
+    document.addEventListener('visibilitychange', startMeter)
 
     const stop = () => {
       stopped = true
       cancelAnimationFrame(request)
+      document.removeEventListener('visibilitychange', startMeter)
       stream?.getTracks().forEach((track) => track.stop())
       video.srcObject = null
     }
@@ -82,6 +88,7 @@ export function CameraView({ onTrack }: { onTrack: (info: TrackingInfo) => void 
         setStatus('running')
 
         let lastImage = -1
+        let wasSettled = tracker.settled
         let busy = false
         const trackImage = async () => {
           busy = true
@@ -95,6 +102,9 @@ export function CameraView({ onTrack }: { onTrack: (info: TrackingInfo) => void 
             }
             drawFrame(canvas, frame)
             const { processor, settled } = tracker
+            // Pauses at the start are normal, so the real measuring begins after them.
+            if (settled && !wasSettled) startMeter()
+            wasSettled = settled
             onTrackRef.current({ frame, speed, processor, settled })
           } catch (error) {
             fail('model-failed', error)

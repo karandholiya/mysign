@@ -64,7 +64,7 @@ export function SignCamera({ language, onSign }: Props) {
     if (sign && !cutOff) void recognise(sign)
 
     // While things are still loading, every device is slow.
-    const isSlow = recogniser !== null && settled && speed.fps < TOO_SLOW
+    const isSlow = recogniser !== null && settled && (speed.fps < TOO_SLOW || speed.stuttered)
     const distance = distanceAdvice(frame)
     setHint(hints.current.add(frame.time, isSlow ? 'slow' : distance === 'good' ? null : distance))
   }
