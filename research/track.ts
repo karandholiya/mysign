@@ -129,12 +129,14 @@ async function webcamPictures(address: string, shoulders: number) {
   const length = await track.computeDuration()
   const times = Array.from({ length: Math.floor(length * 30) }, (_, i) => i / 30)
   const pictures: string[] = []
-  const ends: ImageBitmap[] = []
+  const opening: ImageBitmap[] = []
+  let ending: ImageBitmap[] = []
   for await (const sample of new VideoSampleSink(track).samplesAtTimestamps(times)) {
     if (!sample) continue
     drawArea(sample, canvas.getContext('2d')!, area)
     sample.close()
-    ends.splice(1, 1, await createImageBitmap(canvas)) // keeps the first and the last picture
+    if (opening.length < 5) opening.push(await createImageBitmap(canvas))
+    ending = [...ending, await createImageBitmap(canvas)].slice(-5)
     const picture = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 })
     pictures.push(toBase64(await picture.arrayBuffer()))
   }
@@ -143,18 +145,19 @@ async function webcamPictures(address: string, shoulders: number) {
   // Some videos stop while the hands are still up. Then nobody is in the picture for a moment.
   canvas.getContext('2d')!.fillRect(0, 0, 640, 480)
   const empty = toBase64(await (await canvas.convertToBlob({ type: 'image/jpeg' })).arrayBuffer())
-  const [first, last] = [await areHandsDown(ends[0]!), await areHandsDown(ends.at(-1)!)]
+  const [first, last] = [await areHandsDown(opening), await areHandsDown(ending)]
   return { pictures, rest: last ? pictures.at(-1)! : first ? pictures[0]! : empty }
 }
 
-async function areHandsDown(picture: ImageBitmap): Promise<boolean> {
+/** One picture is not enough: a fast hand is a blur, and only the pictures next to it show that it is there. */
+async function areHandsDown(pictures: ImageBitmap[]): Promise<boolean> {
   const tracker = await start()
   await forgetLastClip(1)
   const detector = new SignDetector()
   let raised = false
-  for (let i = 0; i < 4; i++) {
+  for (const picture of [pictures[0]!, ...pictures]) {
     const image = await tracker.track(picture, (clock += 40))
-    raised = detector.add(image).phase !== 'waiting' || hasRaisedArm(image)
+    if (detector.add(image).phase !== 'waiting' || hasRaisedArm(image)) raised = true
   }
   return !raised
 }

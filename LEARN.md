@@ -639,6 +639,22 @@ Then I looked for other places where the app could be silent. When a model stopp
 "Finding the word…" forever. Now every question to a model has a time limit of 15 seconds. After that, the app says what is
 wrong, and **Try again** starts fresh models. Two browser tests break a model on purpose to check this.
 
+**Test the test.** At the end I played 48 videos into the finished app, 24 American and 24 Indian. One American sign got no
+answer, although the stored test was 92% sure of it. This time the app was right. Before and after every sign, my test shows
+a picture of the person at rest. In this video, that picture had a blurred raised hand, so for the app the sign never ended.
+Now the test looks at five images instead of one. Then I played all 48 again, not only the one that had failed. Repeating
+only the failures makes every result look better than it is.
+
+| Second round, 24 videos each | American | Indian |
+|---|---|---|
+| Says the right word | 14 | 17 |
+| Asks, with the right word among the three | 9 | 7 |
+| Says a wrong word | 1 | 0 |
+
+The Indian videos are among those that the app learned from, so that column says little about new signers. And the same video
+does not always get the same answer, probably because the app never catches exactly the same images twice. "Food" was
+asked about in the first round and became "kiss" in the second.
+
 **0.0% was too good to be true.** In stage 3, the test found no wrong American word at all. I repeated it with 700
 unknown signs instead of 303, and now it says a wrong word in 1.1%. When something did not happen in 365 clips, it can
 still happen in the next 365. The limits for American signs changed a little too (score 7.8, chance 0.5).

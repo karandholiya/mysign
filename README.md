@@ -34,7 +34,7 @@ The pictures show only the points that MySign follows, not the person.
 
 ## Results
 
-Measured on 24 and 25 December 2026 with the app's own code, on recordings of real signers. Indian was tested on
+Measured from 24 to 26 December 2026 with the app's own code, on recordings of real signers. Indian was tested on
 recording sessions that it had not learned from, and Belgian French on people that it had not learned from.
 
 | | American | Indian | Belgian French |
@@ -55,6 +55,11 @@ The app does not always say its best guess. When it is not sure, it asks:
 | Asks, but the right word is missing | 1.4% | 3.9% | 19.0% |
 | Speaks although the sign is unknown | 5.3% | 4.8% | 3.8% |
 
+The finished app was also tested with videos as its camera, 24 for each language. For American signs, three videos of each
+of the eight signers, it said the right word 14 times, offered it among the three 9 times, and said a wrong word once. For
+Indian signs it was 17 and 7 times, but the app had learned from those 24 videos, so that only shows that everything
+works together.
+
 Belgian French is harder because those signs were cut out of fast, natural conversations. See it as an experiment.
 
 Slow devices see fewer images per second. With 15 instead of 30, the best guess for American signs is still right in
@@ -74,11 +79,11 @@ For Indian signs, the plan's first method, time warping with the nearest example
   chosen on the same videos, so the Indian results can be slightly too good.
 - **Belgian French is not the sign language of France (LSF).** The app adds the raising and lowering of the hands
   to these clips by calculation, so real use can differ from the test.
-- **American:** learned from people who signed with one hand while holding a phone. We do not know
-  whether the model was trained on some of the people in our test.
+- **American:** learned from people who signed with one hand while holding a phone. It is not known
+  whether the model was trained on some of the people in this test.
 - **Some signs look the same** to the app, for example “cold” and “winter”, “dress” and “clothing”, “man” and “male”.
-- **Captions** need a recent Chrome on a computer. The browser downloads the spoken language once. We have not
-  measured their quality.
+- **Captions** need a recent Chrome on a computer. The browser downloads the spoken language once. Their
+  quality has not been measured.
 - **Voice** needs a voice on the device that works offline. Otherwise words are only shown.
 - **Phones:** tested in a phone-sized window on a computer, not on a real phone yet. A browser with only MySign open
   used about 1.3 GB of memory, so it may be too much for a small phone.
