@@ -2,7 +2,7 @@
 
 What we built, why, and how to explain it in an interview. One section per stage.
 
-Every stage has a small exercise in `exercises/`. They are optional: the app has its own finished version in
+Most stages have a small exercise in `exercises/`. They are optional: the app has its own finished version in
 `src/core/`. Try yours first, then compare.
 
 ## Stage 1: Tracking
@@ -648,15 +648,19 @@ a picture of the person at rest. In this video, that picture had a blurred raise
 Now the test looks at five images instead of one. Then I played all 48 again, not only the one that had failed. Repeating
 only the failures makes every result look better than it is.
 
-| Second round, 24 videos each | American | Indian |
-|---|---|---|
-| Says the right word | 14 | 17 |
-| Asks, with the right word among the three | 9 | 7 |
-| Says a wrong word | 1 | 0 |
+After the zoom (see below), I played all of them once more:
 
-The Indian videos are among those that the app learned from, so that column says little about new signers. And the same video
-does not always get the same answer, probably because the app never catches exactly the same images twice. "Food" was
-asked about in the first round and became "kiss" in the second.
+| 24 videos each | American, before the zoom | American, final | Indian, before the zoom | Indian, final |
+|---|---|---|---|---|
+| Says the right word | 14 | 11 | 17 | 18 |
+| Asks, with the right word among the three | 9 | 12 | 7 | 6 |
+| Asks, but the right word is missing | 0 | 1 | 0 | 0 |
+| Says a wrong word | 1 | 0 | 0 | 0 |
+
+The final version asks a little more often for American signs. With 24 videos, I cannot tell if that is the zoom or chance:
+the same video does not always get the same answer, probably because the app never catches exactly the same images twice.
+"Food" was asked about in the first round, became "kiss" in the second, and was asked about again in the third. The Indian
+videos are among those that the app learned from, so those columns say little about new signers.
 
 **0.0% was too good to be true.** In stage 3, the test found no wrong American word at all. I repeated it with 700
 unknown signs instead of 303, and then it said a wrong word in 1.1%. When something did not happen in 365 clips, it can
@@ -714,8 +718,8 @@ than a webcam would show do not count. The same 60 clips:
 | Both | 87% | 87% | 87% | 87% | 87% | 92% |
 
 One clip more or less changes these numbers by almost 2, so small differences mean nothing. The big tests stayed about the
-same: Indian 87.8% instead of 88.0%, American 93.4% as before. The rule also helps people at a normal distance whose lap is
-in the picture. The message "Come a little closer" now appears only below 0.10.
+same: Indian 87.8% instead of 88.0%, American 93.4% as before. The rule should also help people at a normal distance whose lap
+is in the picture, but I have not measured that. The message "Come a little closer" now appears only below 0.10.
 
 **One mistake should cost one click.** Even a good model is wrong sometimes. Before, you had to undo and sign
 again. Now the right word is usually one tap away.
@@ -744,3 +748,44 @@ careful one. For French, I went further: one group of people for choosing, and a
 There is only one version of that code, in TypeScript. The research opens the app's own code in a browser and saves
 what it calculates. A second version in Python would slowly become different, and nobody would notice
 why the app is worse than the test.
+
+## Stage 11: Putting it online
+
+### What we built
+
+The app is online at https://karandholiya.github.io/mysign/. After every change on `main`, GitHub installs the project on
+a fresh computer, builds it, runs the logic tests, and publishes the result. If one step fails, the old version stays online.
+
+| File | Job |
+|---|---|
+| `.github/workflows/publish.yml` | The steps that GitHub follows |
+
+### Why it works this way
+
+**There is nothing to run on a server.** The models work in the browser, so the app is only a folder of files. GitHub Pages
+delivers such a folder for free. A server that received video would cost money, and people would have to trust it.
+
+**The privacy text had to change.** Before, it said "There is no server". Now GitHub delivers the files, and like every website
+it sees the visitor's internet address. The camera still stays on the device. A promise that is almost true is not good
+enough here.
+
+**The camera needs a safe address.** Browsers allow the camera only on `https` pages and on `localhost`. So the app could not
+simply be opened on a phone over the home network.
+
+**Test the public version too.** I opened the public link in a phone-sized Chrome, with a video of a signer as the camera. It
+recognised "girl", then again without internet, and only GitHub's address was contacted. This is still not a real phone.
+
+### Interview questions
+
+**1. What happens between your change and the user?**
+GitHub starts from an empty computer: it installs exactly the versions in `package-lock.json`, downloads the models and checks
+their SHA-256, builds, tests and publishes. The user's browser finds the new version in the background and uses it after the app
+is closed, so a conversation is never interrupted. The browser tests are not a part of this yet. I run them before a change.
+
+**2. How does a website work without internet?**
+At the first visit, a service worker saves all files, about 56 MB. After that it answers every request from the saved
+files. The price is a large first visit, so the README says that openly.
+
+**3. Which rights does your publishing job have?**
+It can read the code, write to Pages, and prove to GitHub who it is. It cannot change the code. So if one of its building
+blocks were attacked, it could still publish a bad version, but not change the repository.

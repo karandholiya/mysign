@@ -57,9 +57,9 @@ The app does not always say its best guess. When it is not sure, it asks:
 | Speaks although the sign is unknown | 5.3% | 5.1% | 4.1% |
 
 The finished app was also tested with videos as its camera, 24 for each language. For American signs, three videos of each
-of the eight signers, it said the right word 14 times, offered it among the three 9 times, and said a wrong word once. For
-Indian signs it was 17 and 7 times, but the app had learned from those 24 videos, so that only shows that everything
-works together.
+of the eight signers, it said the right word 11 times, offered it among the three 12 times, and once offered only wrong
+words. It said no wrong word by itself. For Indian signs it was 18 and 6 times, but the app had learned from those 24
+videos, so that only shows that everything works together.
 
 Belgian French is harder because those signs were cut out of fast, natural conversations. See it as an experiment.
 
@@ -86,7 +86,7 @@ For Indian signs, the plan's first method, time warping with the nearest example
 - **Captions** need a recent Chrome on a computer. The browser downloads the spoken language once. Their
   quality has not been measured.
 - **Voice** needs a voice on the device that works offline. Otherwise words are only shown.
-- **Phones:** tested in a phone-sized window on a computer, not on a real phone yet. A browser with only MySign open
+- **Phones:** the public link was tested in a phone-sized window on a computer, not on a real phone yet. A browser with only MySign open
   used about 1.3 GB of memory, so it may be too much for a small phone.
 - **Distance.** With 60 Indian clips, 87% were right from very far away up to near the normal distance, where it was 92%.
   Those are clean videos, and a real webcam can do worse. Very close, only 68% were right, so the app then asks you to
